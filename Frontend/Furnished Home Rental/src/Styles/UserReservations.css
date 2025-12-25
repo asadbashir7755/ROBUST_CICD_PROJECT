@@ -1,0 +1,302 @@
+/* ================================
+   GLOBAL CONTAINER
+================================ */
+.user-reservations-container {
+  padding: 40px;
+  font-family: 'Inter', sans-serif;
+  background: #f7f9fb;
+  min-height: 100vh;
+}
+
+.user-reservations-page {
+  margin-top: 40px;
+  margin-bottom: 60px;
+}
+
+/* ================================
+   CARD
+================================ */
+.reservations-card {
+  border: none;
+  border-radius: 24px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  background: white;
+}
+
+.reservations-header {
+  background: white;
+  padding: 30px 40px;
+  border-bottom: 1px solid #f0f0f0;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.reservations-header h2 {
+  font-size: 1.8rem;
+  font-weight: 800;
+  color: #1a1a1a;
+  margin: 0;
+  letter-spacing: -0.5px;
+}
+
+.reservations-header svg {
+  color: #1890ff;
+  font-size: 1.8rem;
+}
+
+.reservations-body {
+  padding: 0;
+}
+
+/* ================================
+   TABS
+================================ */
+.tabs-container {
+  padding: 0 40px;
+  border-bottom: 1px solid #f0f0f0;
+  background: #fff;
+}
+
+.reservations-tabs {
+  border-bottom: none;
+  gap: 30px;
+}
+
+.reservations-tabs .nav-link {
+  border: none;
+  font-weight: 600;
+  font-size: 15px;
+  padding: 20px 0;
+  color: #888;
+  background: transparent;
+  position: relative;
+  transition: all 0.3s ease;
+}
+
+.reservations-tabs .nav-link:hover {
+  color: #1890ff;
+}
+
+.reservations-tabs .nav-link.active {
+  color: #1890ff;
+  background: transparent;
+}
+
+.reservations-tabs .nav-link.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: #1890ff;
+  border-radius: 3px 3px 0 0;
+}
+
+/* ================================
+   TABLE
+================================ */
+.table-responsive {
+  padding: 20px 40px 40px;
+}
+
+.reservations-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 10px;
+}
+
+.reservations-table thead th {
+  font-weight: 600;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #888;
+  border: none;
+  padding: 15px 20px;
+  background: transparent;
+}
+
+.reservations-table tbody tr {
+  background: white;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
+  transition: all 0.2s ease;
+  border-radius: 12px;
+}
+
+.reservations-table tbody tr td:first-child {
+  border-top-left-radius: 12px;
+  border-bottom-left-radius: 12px;
+}
+
+.reservations-table tbody tr td:last-child {
+  border-top-right-radius: 12px;
+  border-bottom-right-radius: 12px;
+}
+
+.reservations-table tbody tr:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+}
+
+.reservations-table td {
+  padding: 20px;
+  border: none;
+  font-size: 0.95rem;
+  color: #333;
+  vertical-align: middle;
+}
+
+.monospace-text {
+  font-family: 'Roboto Mono', monospace;
+  font-size: 0.85rem;
+  color: #666;
+  background: #f5f5f5;
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+
+/* ================================
+   BADGES
+================================ */
+.badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 30px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.bg-success {
+  background: rgba(82, 196, 26, 0.1);
+  color: #52c41a;
+}
+
+.bg-warning {
+  background: rgba(250, 173, 20, 0.1);
+  color: #faad14;
+}
+
+.bg-danger {
+  background: rgba(255, 77, 79, 0.1);
+  color: #ff4d4f;
+}
+
+.bg-primary {
+  background: rgba(24, 144, 255, 0.1);
+  color: #1890ff;
+}
+
+.bg-secondary {
+  background: rgba(0, 0, 0, 0.06);
+  color: #666;
+}
+
+/* ================================
+   BUTTONS
+================================ */
+.action-buttons {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+.btn-view-details,
+.btn-cancel {
+  border: none;
+  border-radius: 8px;
+  padding: 8px 16px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.2s;
+  cursor: pointer;
+}
+
+.btn-view-details {
+  background: #f0f7ff;
+  color: #1890ff;
+}
+
+.btn-view-details:hover {
+  background: #1890ff;
+  color: white;
+}
+
+.btn-cancel {
+  background: #fff1f0;
+  color: #ff4d4f;
+}
+
+.btn-cancel:hover {
+  background: #ff4d4f;
+  color: white;
+}
+
+/* ================================
+   MODAL
+================================ */
+.ant-modal-content {
+  border-radius: 20px !important;
+  padding: 24px !important;
+}
+
+.ant-modal-header {
+  border-bottom: none !important;
+  margin-bottom: 10px !important;
+}
+
+.ant-modal-title {
+  font-size: 1.5rem !important;
+  font-weight: 700 !important;
+}
+
+.cancel-modal-text {
+  font-size: 1.1rem;
+  color: #666;
+}
+
+/* ================================
+   PLACEHOLDER CARD
+================================ */
+.placeholder-card {
+  background: white;
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 15px;
+  display: flex;
+  gap: 20px;
+  animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+  0% {
+    opacity: 0.6;
+  }
+
+  50% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0.6;
+  }
+}
+
+/* ================================
+   RESPONSIVE
+================================ */
+@media (max-width: 992px) {
+  .user-reservations-container {
+    padding: 20px;
+  }
+
+  .table-responsive {
+    padding: 20px;
+  }
+}
