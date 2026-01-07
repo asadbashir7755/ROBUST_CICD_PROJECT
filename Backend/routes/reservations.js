@@ -4,7 +4,7 @@ const checkout = require('../controllers/checkout');
 const BlockedDate = require('../models/BlockedDates');
 
 // Stripe checkout session creation route
-router.post('/checkout/create-session', checkout.createCheckoutSession);
+router.post('/checkout/create-session', checkout.createSession);
 
 // Confirm payment and create reservation (for local/test environments)
 router.post('/checkout/confirm-payment', checkout.confirmPayment);

@@ -1,49 +1,50 @@
-const mongoose = require("mongoose");
+const { DataTypes } = require('sequelize');
+const sequelize = require('../config/database');
 
-const addressSchema = new mongoose.Schema({
-    publicAddress: { type: String, required: true },
-    country: { type: String, required: true },
-    state: { type: String, required: true },
-    city: { type: String, required: true },
-    street: { type: String, required: true },
-    zipCode: { type: String, required: true },
-});
-
-const mediaFileSchema = new mongoose.Schema({
-    url: { type: String, required: true },
-    type: { type: String, required: true },
-});
-
-const pricingSchema = new mongoose.Schema({
-    pricePerNight: { type: Number, required: true },
-    pricePerWeek: { type: Number, required: true },
-    pricePerMonth: { type: Number, required: true },
-    weeklyDiscount: { type: String },
-    monthlyDiscount: { type: String },
-});
-
-const listingItemSchema = new mongoose.Schema({
-    listingName: { type: String, required: true },
-    externalListingName: { type: String },
-    tags: { type: [String] },
-    description: { type: String },
-    personCapacity: { type: Number, required: true },
-    propertyType: { type: String, required: true },
-    roomType: { type: String, required: true },
-    numBedrooms: { type: Number, required: true },
-    numBeds: { type: Number, required: true },
-    numBathrooms: { type: Number, required: true },
-    bathroomType: { type: String, required: true },
-    numGuestBathrooms: { type: Number },
-    address: addressSchema,
-    amenities: { type: [String] },
-    mediaFiles: [mediaFileSchema],
-    pricing: pricingSchema,
-    status: {
-        type: String,
-        enum: ['new', 'featured', 'booked', 'available', 'onmaintenance'],
-        default: 'available'
+const ListingItem = sequelize.define('ListingItem', {
+    id: {
+        type: DataTypes.INTEGER,
+        autoIncrement: true,
+        primaryKey: true
     },
-}, { timestamps: true });
+    // Virtual field for frontend compatibility
+    _id: {
+        type: DataTypes.VIRTUAL,
+        get() {
+            return this.id;
+        }
+    },
+    listingName: { type: DataTypes.STRING, allowNull: false },
+    externalListingName: DataTypes.STRING,
+    tags: DataTypes.JSON, // Stores array of strings
+    description: DataTypes.TEXT,
+    personCapacity: { type: DataTypes.INTEGER, allowNull: false },
+    propertyType: { type: DataTypes.STRING, allowNull: false },
+    roomType: { type: DataTypes.STRING, allowNull: false },
+    numBedrooms: { type: DataTypes.INTEGER, allowNull: false },
+    numBeds: { type: DataTypes.INTEGER, allowNull: false },
+    numBathrooms: { type: DataTypes.INTEGER, allowNull: false },
+    bathroomType: { type: DataTypes.STRING, allowNull: false },
+    numGuestBathrooms: DataTypes.INTEGER,
+    address: DataTypes.JSON, // Stores { publicAddress, country, state, city, street, zipCode }
+    amenities: DataTypes.JSON, // Stores array of strings
+    mediaFiles: DataTypes.JSON, // Stores array of { url, type }
+    pricing: DataTypes.JSON, // Stores { pricePerNight, weeklyDiscount, etc }
+    status: {
+        type: DataTypes.ENUM('new', 'featured', 'booked', 'available', 'onmaintenance'),
+        defaultValue: 'available'
+    }
+}, {
+    tableName: 'ListingItems',
+    freezeTableName: true,
+    timestamps: true
+});
 
-module.exports = mongoose.model("ListingItem", listingItemSchema);
+
+ListingItem.prototype.toJSON = function () {
+    const values = { ...this.get() };
+    values._id = values.id;
+    return values;
+};
+
+module.exports = ListingItem;

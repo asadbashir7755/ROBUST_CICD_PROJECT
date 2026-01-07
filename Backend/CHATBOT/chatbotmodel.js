@@ -1,38 +1,19 @@
-// chatbotmodel.js
-const mongoose = require("mongoose");
+const { DataTypes } = require('sequelize');
+const sequelize = require('../config/database');
 
-// Project info (no _id for subdocument)
-const ProjectInfoSchema = new mongoose.Schema(
-  {
-    title: String,
-    createdBy: [String],
-    developer: String,
-    developerNote: String
+const ChatbotData = sequelize.define('ChatbotData', {
+  projectInfo: {
+    type: DataTypes.JSON,
+    allowNull: true
   },
-  { _id: false }
-);
-
-// FAQ entry embedded in ChatbotData (no _id for each FAQ item)
-const FaqItemSchema = new mongoose.Schema(
-  {
-    question: { type: String, required: true },
-    answer: { type: String, required: true },
-    tags: [String]
-  },
-  { _id: false }
-);
-
-// Whole document: projectInfo + faqs[]
-const ChatbotDataSchema = new mongoose.Schema(
-  {
-    projectInfo: ProjectInfoSchema,
-    faqs: [FaqItemSchema]
-  },
-  {
-    collection: "faq", // set to your actual collection name
-    timestamps: true
+  faqs: {
+    type: DataTypes.JSON, // Stores array of FAQ objects
+    allowNull: true
   }
-);
+}, {
+  timestamps: true,
+  tableName: 'faq',
+  freezeTableName: true
+});
 
-const ChatbotData = mongoose.model("ChatbotData", ChatbotDataSchema);
 module.exports = ChatbotData;

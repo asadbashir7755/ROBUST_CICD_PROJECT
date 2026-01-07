@@ -1,34 +1,88 @@
-const mongoose = require("mongoose");
-const bcrypt = require("bcryptjs");
+const { DataTypes } = require('sequelize');
+const sequelize = require('../config/database');
+const bcrypt = require('bcryptjs');
 
-const userSchema = new mongoose.Schema({
-    name: { type: String },
-    username: { type: String },
-    email: { type: String },
-    phone: { type: String },
-    country: { type: String },
-    countryCode: { type: String },
-    password: { type: String },
-    confirmPassword: { type: String },
-    role: { type: String, default: "user" },
-    isVerified: { type: Boolean, default: false },
-    verificationCode: { type: String },
-    googleId: { type: String }, // Add googleId field
-    authProvider: { type: String, default: "local" }, // Add authProvider field
-}, { timestamps: true });
-
-// Hash password before saving
-userSchema.pre("save", async function (next) {
-    if (!this.isModified("password")) return next();
-    this.password = await bcrypt.hash(this.password, 10);
-    this.confirmPassword = await bcrypt.hash(this.confirmPassword, 10);
-    next();
+const User = sequelize.define('User', {
+    id: {
+        type: DataTypes.INTEGER,
+        autoIncrement: true,
+        primaryKey: true
+    },
+    // Virtual field for frontend compatibility
+    _id: {
+        type: DataTypes.VIRTUAL,
+        get() {
+            return this.id;
+        }
+    },
+    name: DataTypes.STRING,
+    username: DataTypes.STRING,
+    email: {
+        type: DataTypes.STRING,
+        allowNull: false,
+        unique: true
+    },
+    phone: DataTypes.STRING,
+    country: DataTypes.STRING,
+    countryCode: DataTypes.STRING,
+    password: DataTypes.STRING,
+    confirmPassword: DataTypes.STRING,
+    role: {
+        type: DataTypes.STRING,
+        defaultValue: 'user'
+    },
+    isVerified: {
+        type: DataTypes.BOOLEAN,
+        defaultValue: false
+    },
+    verificationCode: DataTypes.STRING,
+    googleId: DataTypes.STRING,
+    authProvider: {
+        type: DataTypes.STRING,
+        defaultValue: 'local'
+    }
+}, {
+    tableName: 'Users',
+    freezeTableName: true,
+    timestamps: true,
+    hooks: {
+        beforeSave: async (user) => {
+            // Note: Sequelize uses beforeCreate/beforeUpdate. 
+            // We'll separate them or check 'changed()'. 
+        },
+        beforeCreate: async (user) => {
+            if (user.password) {
+                user.password = await bcrypt.hash(user.password, 10);
+            }
+            if (user.confirmPassword) {
+                user.confirmPassword = await bcrypt.hash(user.confirmPassword, 10);
+            }
+        },
+        beforeUpdate: async (user) => {
+            if (user.changed('password')) {
+                user.password = await bcrypt.hash(user.password, 10);
+            }
+            if (user.changed('confirmPassword')) {
+                user.confirmPassword = await bcrypt.hash(user.confirmPassword, 10);
+            }
+        }
+    }
 });
 
-// Compare password
-userSchema.methods.matchPassword = async function (enteredPassword) {
+User.prototype.matchPassword = async function (enteredPassword) {
+    if (!this.password) return false;
     return await bcrypt.compare(enteredPassword, this.password);
 };
 
-const User = mongoose.model("User", userSchema);
+
+// Custom toJSON to alias id as _id for frontend compatibility
+User.prototype.toJSON = function () {
+    const values = { ...this.get() };
+    values._id = values.id;
+    delete values.password;
+    delete values.confirmPassword;
+    delete values.verificationCode;
+    return values;
+};
+
 module.exports = User;

@@ -1,34 +1,16 @@
-const mongoose = require('mongoose');
+const { DataTypes } = require('sequelize');
+const sequelize = require('../config/database');
 
-const reviewSchema = new mongoose.Schema({
-  propertyId: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'Property',
-    required: true
-  },
-  userId: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'User',
-    required: true
-  },
-  userName: {
-    type: String,
-    required: true
-  },
-  rating: {
-    type: Number,
-    required: true,
-    min: 0,
-    max: 5
-  },
-  comment: {
-    type: String,
-    required: true
-  },
-  createdAt: {
-    type: Date,
-    default: Date.now
-  }
+const Review = sequelize.define('Review', {
+  propertyId: { type: DataTypes.INTEGER, allowNull: false },
+  userId: { type: DataTypes.INTEGER, allowNull: false },
+  userName: { type: DataTypes.STRING, allowNull: false },
+  rating: { type: DataTypes.FLOAT, allowNull: false, validate: { min: 0, max: 5 } },
+  comment: { type: DataTypes.TEXT, allowNull: false }
+}, {
+  tableName: 'Reviews',
+  freezeTableName: true,
+  timestamps: true
 });
 
-module.exports = mongoose.model('Review', reviewSchema);
+module.exports = Review;

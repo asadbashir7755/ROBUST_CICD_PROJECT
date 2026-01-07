@@ -1,6 +1,6 @@
 require("dotenv").config();
 const axios = require("axios");
-const ListingItem = require("../models/listingitemmodel");
+const { ListingItem } = require("../models");
 const ChatbotData = require("./chatbotmodel");
 
 const GROQ_API_KEY = process.env.GROQ_API_KEY;
@@ -24,146 +24,117 @@ async function runDynamicDbQuery(message) {
     return { reply: "Please provide a question.", action: "no_db_action", params: {} };
   }
 
-  // Quick greeting handling (no remote call)
+  // Quick greeting
   if (isGreeting(normalized)) {
     return { reply: "👋 Hi! How can I help you today?", action: "greeting", params: {} };
   }
 
-  // 1. Moderation using Groq API
-  const moderationPrompt = `
-You are a content moderation assistant. Analyze the following user message for any sexual, spam, abusive, or sensitive content.
-If the message is inappropriate or violates community guidelines, reply ONLY with "BLOCKED".
-If the message is safe, reply ONLY with "SAFE".
-User message:
-"${normalized}"
-  `.trim();
+  try {
+    // 1. Fetch data from DB
+    const [listings, chatbotData] = await Promise.all([
+      ListingItem.findAll({
+        attributes: ['id', 'listingName', 'description', 'address', 'pricing', 'status'],
+        limit: 10 // Limit to top 10 to save tokens, or you could implement smarter filtering
+      }),
+      ChatbotData.findOne()
+    ]);
 
-  const moderationPayload = {
-    model: GROQ_MODEL,
-    messages: [
-      { role: "system", content: "You are a content moderation assistant." },
-      { role: "user", content: moderationPrompt }
-    ],
-    temperature: 0.0
-  };
+    const projectInfo = chatbotData?.projectInfo || {};
+    const allFaqs = chatbotData?.faqs || [];
 
-  // const moderationRes = await axios.post(GROQ_ENDPOINT, moderationPayload, {
-  //   headers: { `Authorization: Bearer ${GROQ_API_KEY}`, "Content-Type" : "application/json" }
-  // });
+    // 2. Simple Keyword Filtering to reduce token usage
+    const keywords = normalized.toLowerCase().split(/\s+/).filter(w => w.length > 3);
+    const relevantFaqs = allFaqs.filter(f =>
+      keywords.some(k => f.question.toLowerCase().includes(k) || f.answer.toLowerCase().includes(k))
+    ).slice(0, 5); // Take top 5 relevant FAQs
 
-  const moderationRes = await axios.post(GROQ_ENDPOINT, moderationPayload, {
-  headers: { 
-    Authorization: `Bearer ${GROQ_API_KEY}`, 
-    "Content-Type": "application/json" 
-  }
-});
+    // If no specific keywords matched, just take first 3 generic ones
+    const finalFaqs = relevantFaqs.length > 0 ? relevantFaqs : allFaqs.slice(0, 3);
 
+    const listingsPlain = listings.map(l => ({
+      name: l.listingName,
+      price: l.pricing?.pricePerNight,
+      location: `${l.address?.city}, ${l.address?.state}`,
+      type: l.propertyType,
+      status: l.status
+    }));
 
-  const moderationReply = moderationRes.data.choices?.[0]?.message?.content?.trim();
-  if (moderationReply && moderationReply.toUpperCase() === "BLOCKED") {
-    return {
-      reply: "Your message was blocked due to inappropriate or sensitive content. Please rephrase your query.",
-      action: "blocked",
-      params: {}
-    };
-  }
-
-  // 2. Fetch all listings from ListingItem collection
-  const listings = await ListingItem.find({}, {
-    listingName: 1,
-    _id: 1,
-    description: 1,
-    address: 1,
-    pricing: 1,
-    propertyType: 1,
-    roomType: 1,
-    personCapacity: 1,
-    numBedrooms: 1,
-    numBeds: 1,
-    numBathrooms: 1,
-    amenities: 1,
-    tags: 1,
-    status: 1
-  }).lean();
-
-  // 3. Fetch FAQ and project info from ChatbotData collection
-  const chatbotData = await ChatbotData.findOne({}, {
-    projectInfo: 1,
-    faqs: 1
-  }).lean();
-
-  const projectInfo = chatbotData?.projectInfo || {};
-  const faqs = chatbotData?.faqs || [];
-
-  // 4. Prepare combined context for AI
-  const context = {
-    projectInfo,
-    faqs,
-    listings
-  };
-
-  // 5. Send to Groq with full context
-  const aiPrompt = `
+    // 3. Combined Moderation and AI Response Prompt
+    // This saves one API call and reduces latency/rate-limit hits
+    const aiPrompt = `
 You are a helpful property rental assistant for "${projectInfo.title || 'Furnished Home Rentals'}".
+Developer Info: ${projectInfo.developerNote || ''}
 
-You have access to:
-1. Project information and FAQs
-2. Property listings database
+TASK:
+1. Examine if the user message is inappropriate (sexual, abusive, spam). If yes, start your response with "MODERATION_BLOCKED".
+2. Otherwise, provide a helpful, concise one-line answer based ONLY on the data below.
 
-Based on the user's question, provide a helpful and accurate answer using ONLY the data provided below.
-If the question cannot be answered from the provided data, politely inform the user.
-Keep responses concise and relevant.
-
-PROJECT INFO:
-${JSON.stringify(projectInfo, null, 2)}
-
-FAQs:
-${JSON.stringify(faqs, null, 2)}
-
-AVAILABLE LISTINGS:
-${JSON.stringify(listings, null, 2)}
+DATA:
+FAQs: ${JSON.stringify(finalFaqs)}
+LISTINGS (Top 10): ${JSON.stringify(listingsPlain)}
 
 USER QUESTION:
-${normalized}
+"${normalized}"
 
-Please provide a helpful, one-line answer based on the above data.
-  `.trim();
+RESPONSE FORMAT:
+One helpful line. If moderation triggered, start with "MODERATION_BLOCKED".
+    `.trim();
 
-  const payload = {
-    model: GROQ_MODEL,
-    messages: [
-      { role: "system", content: "You are a helpful property rental assistant. Answer based only on provided data." },
-      { role: "user", content: aiPrompt }
-    ],
-    temperature: 0.7
-  };
+    const payload = {
+      model: GROQ_MODEL,
+      messages: [
+        { role: "system", content: "You are a professional rental assistant. Use provided data only. Be concise." },
+        { role: "user", content: aiPrompt }
+      ],
+      temperature: 0.5,
+      max_tokens: 300
+    };
 
-  // const res = await axios.post(GROQ_ENDPOINT, payload, {
-  //   headers: { Authorization: Bearer ${GROQ_API_KEY}, "Content-Type": "application/json" }
-  // });
+    const res = await axios.post(GROQ_ENDPOINT, payload, {
+      headers: {
+        Authorization: `Bearer ${GROQ_API_KEY}`,
+        "Content-Type": "application/json"
+      },
+      timeout: 10000 // 10s timeout
+    });
 
-  const res = await axios.post(GROQ_ENDPOINT, payload, {
-  headers: { 
-    Authorization: `Bearer ${GROQ_API_KEY}`, 
-    "Content-Type": "application/json" 
-  }
-});
+    let aiReply = res.data.choices?.[0]?.message?.content?.trim() || "";
 
-  const aiReply = res.data.choices?.[0]?.message?.content?.trim() || "";
+    // Handle combined moderation signal
+    if (aiReply.startsWith("MODERATION_BLOCKED")) {
+      return {
+        reply: "Your message was flagged. Please keep the conversation professional and related to home rentals.",
+        action: "blocked",
+        params: {}
+      };
+    }
 
-  if (!aiReply) {
+    if (!aiReply) {
+      return { reply: "I'm sorry, I couldn't process that. Could you try rephrasing?", action: "error" };
+    }
+
     return {
-      reply: "Unable to process your question. Please try again.",
-      action: "error",
-      params: {}
+      reply: singleLine(aiReply),
+      action: "ai_response",
+      params: { faqCount: finalFaqs.length, listingCount: listings.length }
+    };
+
+  } catch (error) {
+    console.error("Chatbot logic failed:", error.message);
+
+    // Check if it's a rate limit error (429)
+    if (error.response && error.response.status === 429) {
+      return {
+        reply: "I'm receiving too many requests right now. Please try again in a moment.",
+        action: "rate_limited"
+      };
+    }
+
+    return {
+      reply: "I'm having a bit of trouble connecting to my brain. Please try again later!",
+      action: "error"
     };
   }
-
-  return {
-    reply: singleLine(aiReply),
-    action: "ai_response",
-    params: { dataSource: "faq_and_listings", listingCount: listings.length, faqCount: faqs.length }
-  };
 }
 
 exports.runDynamicDbQuery = runDynamicDbQuery;

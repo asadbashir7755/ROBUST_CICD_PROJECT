@@ -1,9 +1,10 @@
-const User = require("../../models/user");
+const { User } = require("../../models");
 
 exports.getAllUsers = async (req, res) => {
-    console.log("Fetching users from getallusers");
     try {
-        const users = await User.find().select("-password -confirmPassword -verificationCode");
+        const users = await User.findAll({
+            attributes: { exclude: ['password', 'confirmPassword', 'verificationCode'] }
+        });
         res.status(200).json(users);
     } catch (error) {
         console.error("Error fetching users:", error);
@@ -12,10 +13,9 @@ exports.getAllUsers = async (req, res) => {
 };
 
 exports.deleteUser = async (req, res) => {
-    console.log("Deleting user from deleteuser");
     try {
-        const user = await User.findByIdAndDelete(req.params.id);
-        if (!user) return res.status(404).json({ message: "User not found" });
+        const deletedCount = await User.destroy({ where: { id: req.params.id } });
+        if (deletedCount === 0) return res.status(404).json({ message: "User not found" });
         res.status(200).json({ message: "User deleted successfully" });
     } catch (error) {
         console.error("Error deleting user:", error);
@@ -25,8 +25,13 @@ exports.deleteUser = async (req, res) => {
 
 exports.editUser = async (req, res) => {
     try {
-        const updatedUser = await User.findByIdAndUpdate(req.params.id, req.body, { new: true }).select("-password -confirmPassword -verificationCode");
-        if (!updatedUser) return res.status(404).json({ message: "User not found" });
+        const [updatedCount] = await User.update(req.body, { where: { id: req.params.id } });
+        if (updatedCount === 0) return res.status(404).json({ message: "User not found" });
+
+        const updatedUser = await User.findByPk(req.params.id, {
+            attributes: { exclude: ['password', 'confirmPassword', 'verificationCode'] }
+        });
+
         res.status(200).json({ message: "User updated successfully", user: updatedUser });
     } catch (error) {
         console.error("Error updating user:", error);
@@ -37,8 +42,13 @@ exports.editUser = async (req, res) => {
 exports.changeUserRole = async (req, res) => {
     try {
         const { role } = req.body;
-        const updatedUser = await User.findByIdAndUpdate(req.params.id, { role }, { new: true }).select("-password -confirmPassword -verificationCode");
-        if (!updatedUser) return res.status(404).json({ message: "User not found" });
+        const [updatedCount] = await User.update({ role }, { where: { id: req.params.id } });
+        if (updatedCount === 0) return res.status(404).json({ message: "User not found" });
+
+        const updatedUser = await User.findByPk(req.params.id, {
+            attributes: { exclude: ['password', 'confirmPassword', 'verificationCode'] }
+        });
+
         res.status(200).json({ message: "User role updated successfully", user: updatedUser });
     } catch (error) {
         console.error("Error changing user role:", error);

@@ -1,143 +1,116 @@
-const Reservation = require('../models/Reservation');
-const ListingItem = require('../models/listingitemmodel');
-const BlockedDate = require('../models/BlockedDates'); // <-- Add this line
+const { Reservation, ListingItem, BlockedDate } = require('../models');
+const { Op, Sequelize } = require('sequelize');
 
-
-
-// Utility: Update completed reservations
 async function updateCompletedReservations() {
     const now = new Date();
-    // Find reservations that will be marked as completed
-    const reservationsToComplete = await Reservation.find(
-        { 'dates.endDate': { $lt: now }, status: 'booked' }
-    );
+    // In JSON 'dates', we can't easily query 'dates.endDate' < now unless we extract it.
+    // However, for this migration, it might be easier to fetch 'booked' ones and check in memory if volume is low.
+    // OR use postgres JSON operator: dates->>'endDate'
 
-    // Update their status to completed
-    await Reservation.updateMany(
-        { 'dates.endDate': { $lt: now }, status: 'booked' },
-        { $set: { status: 'completed' } }
-    );
+    // Fetch all booked
+    const booked = await Reservation.findAll({ where: { status: 'booked' } });
 
-    // Unblock dates for these reservations
-    for (const reservation of reservationsToComplete) {
-        if (
-            reservation.propertyId &&
-            reservation.dates &&
-            reservation.dates.startDate &&
-            reservation.dates.endDate
-        ) {
-            const result = await BlockedDate.deleteMany({
-                propertyId: reservation.propertyId,
-                startDate: reservation.dates.startDate,
-                endDate: reservation.dates.endDate
+    for (const res of booked) {
+        // Parse dates if JSON
+        const endDate = new Date(res.dates.endDate);
+        if (endDate < now) {
+            await res.update({ status: 'completed' });
+
+            // Unblock
+            await BlockedDate.destroy({
+                where: {
+                    propertyId: res.propertyId,
+                    startDate: res.dates.startDate, // Exact match on stored date string
+                    endDate: res.dates.endDate
+                }
             });
-
         }
     }
 }
 
-// Get all reservations (admin endpoint)
 exports.getAllReservations = async (req, res) => {
-
     try {
-        await updateCompletedReservations(); // Update statuses before fetching
-        const reservations = await Reservation.find()
-            .populate('propertyId', 'listingName address pricing mediaFiles');
+        await updateCompletedReservations();
+        const reservations = await Reservation.findAll({
+            include: [{ model: ListingItem, as: 'property' }]
+        });
+        res.status(200).json(reservations);
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
+exports.getUserReservations = async (req, res) => {
+    try {
+        await updateCompletedReservations();
+        const userId = req.user.userId;
+
+        // Query JSON user field for id match OR simpler:
+        // Since we are moving to userId column relation, check 'userId' column (populated in model?)
+        // In my model I added 'userId'.
+        // If the 'userId' column is populated, perfect.
+        // If data is old/migrated, might need JSON check.
+        // I'll check both or assume userId column usage for new system.
+
+        const reservations = await Reservation.findAll({
+            where: {
+                [Op.or]: [
+                    { userId: userId },
+                    Sequelize.literal(`"user"->>'id' = '${userId}'`) // fallback if stored in JSON
+                ]
+            },
+            include: [{ model: ListingItem, as: 'property' }]
+        });
 
         res.status(200).json(reservations);
     } catch (error) {
-        console.error('Error fetching reservations:', error);
         res.status(500).json({ message: error.message });
     }
 };
 
-// Get user's reservations (for logged-in users)
-exports.getUserReservations = async (req, res) => {
-
-    try {
-        await updateCompletedReservations(); // Update statuses before fetching
-        // Find reservations where user.id matches the logged-in user's ID
-        const userId = req.user._id || req.user.userId;
-        const reservations = await Reservation.find({ 'user.id': userId })
-            .populate('propertyId', 'listingName address pricing mediaFiles');
-
-        // Add property details to each reservation
-        const reservationsWithDetails = await Promise.all(
-            reservations.map(async (reservation) => {
-                const reservationObj = reservation.toObject();
-                return reservationObj;
-            })
-        );
-
-        res.status(200).json(reservationsWithDetails);
-    } catch (error) {
-        console.error('Error fetching user reservations:', error);
-        res.status(500).json({ message: error.message });
-    }
-};
-
-// Get property reservations (for property owners or admin)
 exports.getPropertyReservations = async (req, res) => {
-
     try {
         const { propertyId } = req.params;
-        const reservations = await Reservation.find({ propertyId });
-        const property = await ListingItem.findById(propertyId)
-            .select('listingName address pricing description');
-        res.status(200).json({
-            property,
-            reservations
-        });
+        const reservations = await Reservation.findAll({ where: { propertyId } });
+        const property = await ListingItem.findByPk(propertyId);
+        res.status(200).json({ property, reservations });
     } catch (error) {
-        console.error('Error fetching property reservations:', error);
         res.status(500).json({ message: error.message });
     }
 };
 
-// Get a specific reservation by ID
 exports.getReservation = async (req, res) => {
-
     try {
-        const reservation = await Reservation.findById(req.params.id)
-            .populate('propertyId', 'listingName address pricing mediaFiles');
+        const reservation = await Reservation.findByPk(req.params.id, {
+            include: [{ model: ListingItem, as: 'property' }]
+        });
 
-        if (!reservation) {
-            return res.status(404).json({ message: 'Reservation not found' });
-        }
+        if (!reservation) return res.status(404).json({ message: 'Reservation not found' });
 
-        // Format the reservation object to match your sample structure
-        const formattedReservation = {
-            _id: reservation._id,
-            propertyId: reservation.propertyId?._id || reservation.propertyId,
-            dates: {
-                startDate: reservation.dates?.startDate || reservation.checkInDate,
-                endDate: reservation.dates?.endDate || reservation.checkOutDate
-            },
-            paymentIntentId: reservation.paymentIntentId,
-            status: reservation.status,
-            guests: reservation.guests,
-            user: reservation.user,
-            createdAt: reservation.createdAt,
-            __v: reservation.__v
+        // Format to match frontend expectations
+        const r = reservation.toJSON();
+        const formatted = {
+            ...r,
+            propertyId: r.property || r.propertyId, // If populated, it acts as propertyId object
+            // dates are already in r.dates
         };
 
-        res.status(200).json(formattedReservation);
+        res.status(200).json(formatted);
     } catch (error) {
-        console.error('Error fetching reservation:', error);
         res.status(500).json({ message: error.message });
     }
 };
 
-// Create a new reservation
 exports.createReservation = async (req, res) => {
-
     try {
-        // Save reservation
-        const reservation = new Reservation(req.body);
-        await reservation.save();
+        // req.body contains dates, guests, user, propertyId...
+        // Ensure userId is set
+        const data = { ...req.body };
+        if (req.body.user && req.body.user.id) {
+            data.userId = req.body.user.id;
+        }
 
-        // Do NOT block dates here. This will be handled after payment in the Stripe webhook.
-
+        const reservation = await Reservation.create(data);
         res.status(201).json({ message: "Reservation created", reservation });
     } catch (error) {
         console.error("Error creating reservation:", error);
@@ -145,65 +118,53 @@ exports.createReservation = async (req, res) => {
     }
 };
 
-// Update reservation status
-exports.updateReservationStatus = async (req, res) => {
-
-    res.status(501).json({ message: "Not implemented" });
-};
-
-// Cancel a reservation
 exports.cancelReservation = async (req, res) => {
-
     try {
         const reservationId = req.params.id;
-        const userId = req.user._id || req.user.userId;
+        const userId = req.user.userId;
 
-        if (!reservationId || !userId) {
-            return res.status(400).json({ message: "reservationId and user authentication required." });
-        }
+        const reservation = await Reservation.findOne({
+            where: {
+                id: reservationId,
+                [Op.or]: [
+                    { userId: userId },
+                    Sequelize.literal(`"user"->>'id' = '${userId}'`)
+                ]
+            }
+        });
 
-        // Find the reservation by _id and user.id, then update status
-        const reservation = await Reservation.findOneAndUpdate(
-            { _id: reservationId, 'user.id': userId },
-            { $set: { status: 'cancelled' } },
-            { new: true }
-        );
+        if (!reservation) return res.status(404).json({ message: "Not found" });
 
-        if (!reservation) {
-            return res.status(404).json({ message: "Reservation not found for this user." });
-        }
+        await reservation.update({ status: 'cancelled' });
 
-        // Remove blocked dates for this reservation
-        if (reservation.propertyId && reservation.dates && reservation.dates.startDate && reservation.dates.endDate) {
-            await BlockedDate.deleteMany({
+        // Remove blocked dates
+        await BlockedDate.destroy({
+            where: {
                 propertyId: reservation.propertyId,
                 startDate: reservation.dates.startDate,
                 endDate: reservation.dates.endDate
-            });
-        }
+            }
+        });
 
-        res.status(200).json({ message: "Reservation canceled successfully.", reservation });
+        res.status(200).json({ message: "Cancelled", reservation });
     } catch (error) {
-        console.error("Error canceling reservation:", error);
         res.status(500).json({ message: error.message });
     }
 };
 
-// Check if user has any reservations (for /user/reservations/check)
 exports.checkUserReservations = async (req, res) => {
     try {
-
-        if (!req.user || !(req.user._id || req.user.userId)) {
-            console.error("req.user or user id is undefined:", req.user);
-            return res.status(401).json({ message: "Unauthorized: user info missing in request." });
-        }
-        const userId = req.user._id || req.user.userId;
-
-
-        const reservations = await Reservation.find({ 'user.id': userId });
-        res.status(200).json({ hasReservations: reservations.length > 0, reservations });
+        const userId = req.user.userId;
+        const count = await Reservation.count({
+            where: {
+                [Op.or]: [
+                    { userId: userId },
+                    Sequelize.literal(`"user"->>'id' = '${userId}'`)
+                ]
+            }
+        });
+        res.status(200).json({ hasReservations: count > 0 });
     } catch (error) {
-        console.error('Error checking user reservations:', error);
         res.status(500).json({ message: error.message });
     }
 };

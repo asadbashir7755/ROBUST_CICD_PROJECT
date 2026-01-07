@@ -25,22 +25,18 @@ router.get(
       const { user } = req.user; // Extract user from req.user
       const { accessToken, refreshToken } = generateTokens(user._id);
 
-      // Set HTTP-only cookies
-      res.cookie("accessToken", accessToken, {
+      const cookieOptions = {
         httpOnly: true,
-        secure: true,
-        sameSite: "strict",
-      });
+        secure: process.env.NODE_ENV === "production",
+        sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+      };
 
-      res.cookie("refreshToken", refreshToken, {
-        httpOnly: true,
-        secure: true,
-        sameSite: "strict",
-      });
+      res.cookie("accessToken", accessToken, cookieOptions);
+      res.cookie("refreshToken", refreshToken, cookieOptions);
 
       // Redirect to home page
-    //   res.redirect("/");
-    res.redirect(`${process.env.CLIENT_URL}/`);
+      //   res.redirect("/");
+      res.redirect(`${process.env.CLIENT_URL}/`);
 
     } catch (error) {
       console.error("Google login error:", error);
