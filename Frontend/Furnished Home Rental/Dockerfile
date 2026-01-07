@@ -35,6 +35,33 @@ RUN printf 'server {\n\
         proxy_set_header Host $host;\n\
         proxy_cache_bypass $http_upgrade;\n\
     }\n\
+    \n\
+    location /auth/ {\n\
+        proxy_pass http://backend:5000/auth/;\n\
+        proxy_http_version 1.1;\n\
+        proxy_set_header Upgrade $http_upgrade;\n\
+        proxy_set_header Connection "upgrade";\n\
+        proxy_set_header Host $host;\n\
+        proxy_cache_bypass $http_upgrade;\n\
+    }\n\
+    \n\
+    location /uploads/ {\n\
+        proxy_pass http://backend:5000/uploads/;\n\
+        proxy_http_version 1.1;\n\
+        proxy_set_header Upgrade $http_upgrade;\n\
+        proxy_set_header Connection "upgrade";\n\
+        proxy_set_header Host $host;\n\
+        proxy_cache_bypass $http_upgrade;\n\
+    }\n\
+    \n\
+    location /webhook {\n\
+        proxy_pass http://backend:5000/webhook;\n\
+        proxy_http_version 1.1;\n\
+        proxy_set_header Upgrade $http_upgrade;\n\
+        proxy_set_header Connection "upgrade";\n\
+        proxy_set_header Host $host;\n\
+        proxy_cache_bypass $http_upgrade;\n\
+    }\n\
 }' > /etc/nginx/conf.d/default.conf
 
 EXPOSE 80
