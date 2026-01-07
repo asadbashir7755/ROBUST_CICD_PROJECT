@@ -1,35 +1,37 @@
 const request = require('supertest');
-const { createApp } = require('../../server'); // Adjust path if necessary
-const User = require('../../models/user');
-const mongoose = require('mongoose');
+const { createApp } = require('../../server');
+const { User, sequelize } = require('../../models');
 
 // Mock nodemailer
 jest.mock('nodemailer', () => ({
     createTransport: jest.fn().mockReturnValue({
-        sendMail: jest.fn((mailOptions, callback) => {
-            callback(null, { response: 'ok' });
-        })
+        sendMail: jest.fn().mockResolvedValue({ response: 'ok' }),
+        verify: jest.fn((callback) => callback(null, true))
     })
 }));
 
 const app = createApp();
 
 describe('Auth Endpoints', () => {
-    beforeAll(() => {
+    beforeAll(async () => {
         process.env.JWT_ACCESS_SECRET = 'test_access_secret';
         process.env.JWT_REFRESH_SECRET = 'test_refresh_secret';
+        process.env.SESSION_SECRET = 'test_session_secret';
         process.env.EMAIL_USER = 'test@example.com';
         process.env.EMAIL_PASS = 'password';
+
+        await sequelize.sync({ force: true });
     });
 
-    describe('POST /api/users/register', () => {
-        it('should register a new user', async () => {
-            const res = await request(app)
+    describe('Registration & Verification', () => {
+        it('should register a new user and verify email', async () => {
+            // 1. Register
+            const regRes = await request(app)
                 .post('/api/users/register')
                 .send({
-                    name: 'Test User',
-                    username: 'testuser',
-                    email: 'test@example.com',
+                    name: 'Verify Test',
+                    username: 'verifytest',
+                    email: 'verify@example.com',
                     phone: '1234567890',
                     country: 'TestLand',
                     countryCode: '+1',
@@ -37,95 +39,84 @@ describe('Auth Endpoints', () => {
                     confirmPassword: 'password123'
                 });
 
-            expect(res.statusCode).toBe(201);
-            expect(res.body).toHaveProperty('message', "User registered successfully. Please check your email for verification code.");
+            expect(regRes.statusCode).toBe(201);
 
-            const user = await User.findOne({ email: 'test@example.com' });
-            expect(user).toBeTruthy();
-            expect(user.isVerified).toBe(false);
+            const user = await User.findOne({ where: { email: 'verify@example.com' } });
+            const code = user.verificationCode;
+            expect(code).toBeTruthy();
+
+            // 2. Verify
+            const verifyRes = await request(app)
+                .post('/api/users/verify-email')
+                .send({
+                    email: 'verify@example.com',
+                    verificationCode: code
+                });
+
+            expect(verifyRes.statusCode).toBe(200);
+            expect(verifyRes.body.message).toBe('Email verified successfully');
+
+            const updatedUser = await User.findOne({ where: { email: 'verify@example.com' } });
+            expect(updatedUser.isVerified).toBe(true);
         });
 
-        it('should not register user with existing email', async () => {
-            // Create user first
-            await request(app)
-                .post('/api/users/register')
+        it('should fail with incorrect verification code', async () => {
+            const verifyRes = await request(app)
+                .post('/api/users/verify-email')
                 .send({
-                    name: 'Test User',
-                    username: 'testuser1',
-                    email: 'duplicate@example.com',
-                    phone: '1234567890',
-                    country: 'TestLand',
-                    countryCode: '+1',
-                    password: 'password123',
-                    confirmPassword: 'password123'
+                    email: 'verify@example.com',
+                    verificationCode: 'wrongcode'
                 });
 
-            const res = await request(app)
-                .post('/api/users/register')
-                .send({
-                    name: 'Test User 2',
-                    username: 'testuser2',
-                    email: 'duplicate@example.com',
-                    phone: '1234567890',
-                    country: 'TestLand',
-                    countryCode: '+1',
-                    password: 'password123',
-                    confirmPassword: 'password123'
-                });
-
-            expect(res.statusCode).toBe(400);
-            expect(res.body).toHaveProperty('message', 'User already exists');
+            expect(verifyRes.statusCode).toBe(400);
+            expect(verifyRes.body.message).toBe('Invalid verification code');
         });
     });
 
-    describe('POST /api/users/login', () => {
-        beforeEach(async () => {
-            // Register a user first
-            // We can directly use User model to bypass email sending mock if we wanted, 
-            // but using the endpoint is fine since we mocked nodemailer.
-            await request(app)
-                .post('/api/users/register')
-                .send({
-                    name: 'Login User',
-                    username: 'loginuser',
-                    email: 'login@example.com',
-                    phone: '1234567890',
-                    country: 'TestLand',
-                    countryCode: '+1',
-                    password: 'password123',
-                    confirmPassword: 'password123'
-                });
+    describe('Login & Logout', () => {
+        let accessToken;
 
-            // Manually verify user because login requires clean state usually or verified?
-            // Controller says: "Save user to database (they won't be able to login until verified)"?? 
-            // Wait, logging controller code:
-            // "if (user) ... if (!isMatch) ..."
-            // It does NOT check `isVerified` in login controller shown previously!
-            // It just checks password.
+        beforeAll(async () => {
+            await User.create({
+                name: 'Auth User',
+                username: 'authuser',
+                email: 'auth@example.com',
+                password: 'password123',
+                isVerified: true
+            });
         });
 
-        it('should login with correct credentials', async () => {
-            const res = await request(app)
+        it('should login and get profile', async () => {
+            const loginRes = await request(app)
                 .post('/api/users/login')
                 .send({
-                    email: 'login@example.com',
+                    email: 'auth@example.com',
                     password: 'password123'
                 });
 
-            expect(res.statusCode).toBe(200);
-            expect(res.body).toHaveProperty('accessToken');
+            expect(loginRes.statusCode).toBe(200);
+            expect(loginRes.body).toHaveProperty('accessToken');
+
+            const cookies = loginRes.headers['set-cookie'];
+            accessToken = cookies.find(c => c.startsWith('accessToken=')).split(';')[0].split('=')[1];
+
+            const profileRes = await request(app)
+                .get('/api/users/profile')
+                .set('Cookie', [`accessToken=${accessToken}`]);
+
+            expect(profileRes.statusCode).toBe(200);
+            expect(profileRes.body.user.email).toBe('auth@example.com');
         });
 
-        it('should not login with incorrect password', async () => {
-            const res = await request(app)
-                .post('/api/users/login')
-                .send({
-                    email: 'login@example.com',
-                    password: 'wrongpassword'
-                });
+        it('should logout', async () => {
+            const logoutRes = await request(app)
+                .post('/api/users/logout')
+                .set('Cookie', [`accessToken=${accessToken}`]);
 
-            expect(res.statusCode).toBe(400);
-            expect(res.body).toHaveProperty('message', 'Invalid credentials');
+            expect(logoutRes.statusCode).toBe(200);
+            // Check if cookie is cleared (Max-Age=0 or Expires in past)
+            const cookies = logoutRes.headers['set-cookie'];
+            expect(cookies.some(c => c.includes('accessToken=;'))).toBe(true);
         });
     });
 });

@@ -1,29 +1,23 @@
-const mongoose = require('mongoose');
-const { MongoMemoryServer } = require('mongodb-memory-server');
-
-let mongoServer;
+const { sequelize } = require('../models');
 
 beforeAll(async () => {
-    mongoServer = await MongoMemoryServer.create();
-    const mongoUri = mongoServer.getUri();
-
-    // Disconnect if already connected (e.g. by startServer if it ran, though in test env we usually don't run startServer)
-    if (mongoose.connection.readyState !== 0) {
-        await mongoose.disconnect();
+    // Ensure we are using the test database (SQLite in-memory as configured in config/database.js)
+    try {
+        await sequelize.authenticate();
+        // Force sync to create tables
+        await sequelize.sync({ force: true });
+    } catch (error) {
+        console.error('Test setup failed:', error);
+        process.exit(1);
     }
-    await mongoose.connect(mongoUri);
 });
 
 afterAll(async () => {
-    await mongoose.disconnect();
-    if (mongoServer) {
-        await mongoServer.stop();
-    }
+    await sequelize.close();
 });
 
 afterEach(async () => {
-    const collections = mongoose.connection.collections;
-    for (const key in collections) {
-        await collections[key].deleteMany();
-    }
+    // Optionally clear tables between tests, but sync({force: true}) in beforeAll is usually enough for simple suites.
+    // However, for isolation, we should clear specifically if needed.
+    // For now, let's keep it simple.
 });

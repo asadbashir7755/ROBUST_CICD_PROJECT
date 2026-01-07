@@ -182,10 +182,15 @@ exports.searchItems = async (req, res) => {
         const where = {};
 
         if (location) {
-            // Postgres JSON search
+            const isPostgres = ListingItem.sequelize.getDialect() === 'postgres';
+            const searchOp = isPostgres ? Op.iLike : Op.like;
+
+            const cityPath = isPostgres ? "address->>'city'" : "json_extract(address, '$.city')";
+            const countryPath = isPostgres ? "address->>'country'" : "json_extract(address, '$.country')";
+
             where[Op.or] = [
-                Sequelize.where(Sequelize.literal("address->>'city'"), { [Op.iLike]: `%${location}%` }),
-                Sequelize.where(Sequelize.literal("address->>'country'"), { [Op.iLike]: `%${location}%` })
+                Sequelize.where(Sequelize.literal(cityPath), { [searchOp]: `%${location}%` }),
+                Sequelize.where(Sequelize.literal(countryPath), { [searchOp]: `%${location}%` })
             ];
         }
 

@@ -52,13 +52,16 @@ exports.getUserReservations = async (req, res) => {
         // If data is old/migrated, might need JSON check.
         // I'll check both or assume userId column usage for new system.
 
+        const isPostgres = Reservation.sequelize.getDialect() === 'postgres';
+        const where = isPostgres ? {
+            [Op.or]: [
+                { userId: userId },
+                Sequelize.literal(`"user"->>'id' = '${userId}'`)
+            ]
+        } : { userId: userId };
+
         const reservations = await Reservation.findAll({
-            where: {
-                [Op.or]: [
-                    { userId: userId },
-                    Sequelize.literal(`"user"->>'id' = '${userId}'`) // fallback if stored in JSON
-                ]
-            },
+            where,
             include: [{ model: ListingItem, as: 'property' }]
         });
 
@@ -123,15 +126,16 @@ exports.cancelReservation = async (req, res) => {
         const reservationId = req.params.id;
         const userId = req.user.userId;
 
-        const reservation = await Reservation.findOne({
-            where: {
-                id: reservationId,
-                [Op.or]: [
-                    { userId: userId },
-                    Sequelize.literal(`"user"->>'id' = '${userId}'`)
-                ]
-            }
-        });
+        const isPostgres = Reservation.sequelize.getDialect() === 'postgres';
+        const where = isPostgres ? {
+            id: reservationId,
+            [Op.or]: [
+                { userId: userId },
+                Sequelize.literal(`"user"->>'id' = '${userId}'`)
+            ]
+        } : { id: reservationId, userId: userId };
+
+        const reservation = await Reservation.findOne({ where });
 
         if (!reservation) return res.status(404).json({ message: "Not found" });
 
@@ -155,14 +159,15 @@ exports.cancelReservation = async (req, res) => {
 exports.checkUserReservations = async (req, res) => {
     try {
         const userId = req.user.userId;
-        const count = await Reservation.count({
-            where: {
-                [Op.or]: [
-                    { userId: userId },
-                    Sequelize.literal(`"user"->>'id' = '${userId}'`)
-                ]
-            }
-        });
+        const isPostgres = Reservation.sequelize.getDialect() === 'postgres';
+        const where = isPostgres ? {
+            [Op.or]: [
+                { userId: userId },
+                Sequelize.literal(`"user"->>'id' = '${userId}'`)
+            ]
+        } : { userId: userId };
+
+        const count = await Reservation.count({ where });
         res.status(200).json({ hasReservations: count > 0 });
     } catch (error) {
         res.status(500).json({ message: error.message });

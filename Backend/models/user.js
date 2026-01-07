@@ -79,6 +79,7 @@ User.prototype.matchPassword = async function (enteredPassword) {
 User.prototype.toJSON = function () {
     const values = { ...this.get() };
     values._id = values.id;
+    values.verificationstatus = values.isVerified; // Aliasing for frontend compatibility
     delete values.password;
     delete values.confirmPassword;
     delete values.verificationCode;

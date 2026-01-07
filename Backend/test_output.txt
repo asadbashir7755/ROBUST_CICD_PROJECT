@@ -1,0 +1,224 @@
+  console.log
+    [MAILER] SMTP Server is ready to take our messages
+
+      at log (utils/mailer.js:18:17)
+
+  console.error
+    Search error ReferenceError: sequelize is not defined
+        at sequelize (/home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/controllers/listingitemcontroller.js:185:52)
+        at Layer.handle [as handle_request] (/home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/express/lib/router/layer.js:95:5)
+        at next (/home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/express/lib/router/route.js:149:13)
+        at Route.dispatch (/home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/express/lib/router/route.js:119:3)
+        at Layer.handle [as handle_request] (/home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/express/lib/router/layer.js:95:5)
+        at /home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/express/lib/router/index.js:284:15
+        at Function.process_params (/home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/express/lib/router/index.js:346:12)
+        at next (/home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/express/lib/router/index.js:280:10)
+        at Function.handle (/home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/express/lib/router/index.js:175:3)
+        at router (/home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/express/lib/router/index.js:47:12)
+        at Layer.handle [as handle_request] (/home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/express/lib/router/layer.js:95:5)
+        at trim_prefix (/home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/express/lib/router/index.js:328:13)
+        at /home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/express/lib/router/index.js:286:9
+        at Function.process_params (/home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/express/lib/router/index.js:346:12)
+        at next (/home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/express/lib/router/index.js:280:10)
+        at SessionStrategy.strategy.pass (/home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/passport/lib/middleware/authenticate.js:355:9)
+        at SessionStrategy.authenticate (/home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/passport/lib/strategies/session.js:126:10)
+        at attempt (/home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/passport/lib/middleware/authenticate.js:378:16)
+        at authenticate (/home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/passport/lib/middleware/authenticate.js:379:7)
+        at Layer.handle [as handle_request] (/home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/express/lib/router/layer.js:95:5)
+        at trim_prefix (/home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/express/lib/router/index.js:328:13)
+        at /home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/express/lib/router/index.js:286:9
+        at Function.process_params (/home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/express/lib/router/index.js:346:12)
+        at next (/home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/express/lib/router/index.js:280:10)
+        at initialize (/home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/passport/lib/middleware/initialize.js:98:5)
+        at Layer.handle [as handle_request] (/home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/express/lib/router/layer.js:95:5)
+        at trim_prefix (/home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/express/lib/router/index.js:328:13)
+        at /home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/express/lib/router/index.js:286:9
+        at Function.process_params (/home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/express/lib/router/index.js:346:12)
+        at next (/home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/express/lib/router/index.js:280:10)
+        at session (/home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/express-session/index.js:487:7)
+        at Layer.handle [as handle_request] (/home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/express/lib/router/layer.js:95:5)
+        at trim_prefix (/home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/express/lib/router/index.js:328:13)
+        at /home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/express/lib/router/index.js:286:9
+        at Function.process_params (/home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/express/lib/router/index.js:346:12)
+        at next (/home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/express/lib/router/index.js:280:10)
+        at next (/home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/server.js:58:7)
+
+      231 |         res.status(200).json(items);
+      232 |     } catch (error) {
+    > 233 |         console.error("Search error", error);
+          |                 ^
+      234 |         res.status(500).json({ message: error.message });
+      235 |     }
+      236 | };
+
+      at error (controllers/listingitemcontroller.js:233:17)
+      at Layer.handle [as handle_request] (node_modules/express/lib/router/layer.js:95:5)
+      at next (node_modules/express/lib/router/route.js:149:13)
+      at Route.dispatch (node_modules/express/lib/router/route.js:119:3)
+      at Layer.handle [as handle_request] (node_modules/express/lib/router/layer.js:95:5)
+      at node_modules/express/lib/router/index.js:284:15
+      at Function.process_params (node_modules/express/lib/router/index.js:346:12)
+      at next (node_modules/express/lib/router/index.js:280:10)
+      at Function.handle (node_modules/express/lib/router/index.js:175:3)
+      at router (node_modules/express/lib/router/index.js:47:12)
+      at Layer.handle [as handle_request] (node_modules/express/lib/router/layer.js:95:5)
+      at trim_prefix (node_modules/express/lib/router/index.js:328:13)
+      at node_modules/express/lib/router/index.js:286:9
+      at Function.process_params (node_modules/express/lib/router/index.js:346:12)
+      at next (node_modules/express/lib/router/index.js:280:10)
+      at SessionStrategy.strategy.pass (node_modules/passport/lib/middleware/authenticate.js:355:9)
+      at SessionStrategy.authenticate (node_modules/passport/lib/strategies/session.js:126:10)
+      at attempt (node_modules/passport/lib/middleware/authenticate.js:378:16)
+      at authenticate (node_modules/passport/lib/middleware/authenticate.js:379:7)
+      at Layer.handle [as handle_request] (node_modules/express/lib/router/layer.js:95:5)
+      at trim_prefix (node_modules/express/lib/router/index.js:328:13)
+      at node_modules/express/lib/router/index.js:286:9
+      at Function.process_params (node_modules/express/lib/router/index.js:346:12)
+      at next (node_modules/express/lib/router/index.js:280:10)
+      at initialize (node_modules/passport/lib/middleware/initialize.js:98:5)
+      at Layer.handle [as handle_request] (node_modules/express/lib/router/layer.js:95:5)
+      at trim_prefix (node_modules/express/lib/router/index.js:328:13)
+      at node_modules/express/lib/router/index.js:286:9
+      at Function.process_params (node_modules/express/lib/router/index.js:346:12)
+      at next (node_modules/express/lib/router/index.js:280:10)
+      at session (node_modules/express-session/index.js:487:7)
+      at Layer.handle [as handle_request] (node_modules/express/lib/router/layer.js:95:5)
+      at trim_prefix (node_modules/express/lib/router/index.js:328:13)
+      at node_modules/express/lib/router/index.js:286:9
+      at Function.process_params (node_modules/express/lib/router/index.js:346:12)
+      at next (node_modules/express/lib/router/index.js:280:10)
+      at next (server.js:58:7)
+
+  console.error
+    Search error ReferenceError: sequelize is not defined
+        at sequelize (/home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/controllers/listingitemcontroller.js:185:52)
+        at Layer.handle [as handle_request] (/home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/express/lib/router/layer.js:95:5)
+        at next (/home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/express/lib/router/route.js:149:13)
+        at Route.dispatch (/home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/express/lib/router/route.js:119:3)
+        at Layer.handle [as handle_request] (/home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/express/lib/router/layer.js:95:5)
+        at /home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/express/lib/router/index.js:284:15
+        at Function.process_params (/home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/express/lib/router/index.js:346:12)
+        at next (/home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/express/lib/router/index.js:280:10)
+        at Function.handle (/home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/express/lib/router/index.js:175:3)
+        at router (/home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/express/lib/router/index.js:47:12)
+        at Layer.handle [as handle_request] (/home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/express/lib/router/layer.js:95:5)
+        at trim_prefix (/home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/express/lib/router/index.js:328:13)
+        at /home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/express/lib/router/index.js:286:9
+        at Function.process_params (/home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/express/lib/router/index.js:346:12)
+        at next (/home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/express/lib/router/index.js:280:10)
+        at SessionStrategy.strategy.pass (/home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/passport/lib/middleware/authenticate.js:355:9)
+        at SessionStrategy.authenticate (/home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/passport/lib/strategies/session.js:126:10)
+        at attempt (/home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/passport/lib/middleware/authenticate.js:378:16)
+        at authenticate (/home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/passport/lib/middleware/authenticate.js:379:7)
+        at Layer.handle [as handle_request] (/home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/express/lib/router/layer.js:95:5)
+        at trim_prefix (/home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/express/lib/router/index.js:328:13)
+        at /home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/express/lib/router/index.js:286:9
+        at Function.process_params (/home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/express/lib/router/index.js:346:12)
+        at next (/home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/express/lib/router/index.js:280:10)
+        at initialize (/home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/passport/lib/middleware/initialize.js:98:5)
+        at Layer.handle [as handle_request] (/home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/express/lib/router/layer.js:95:5)
+        at trim_prefix (/home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/express/lib/router/index.js:328:13)
+        at /home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/express/lib/router/index.js:286:9
+        at Function.process_params (/home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/express/lib/router/index.js:346:12)
+        at next (/home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/express/lib/router/index.js:280:10)
+        at session (/home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/express-session/index.js:487:7)
+        at Layer.handle [as handle_request] (/home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/express/lib/router/layer.js:95:5)
+        at trim_prefix (/home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/express/lib/router/index.js:328:13)
+        at /home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/express/lib/router/index.js:286:9
+        at Function.process_params (/home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/express/lib/router/index.js:346:12)
+        at next (/home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/node_modules/express/lib/router/index.js:280:10)
+        at next (/home/asadbashir/Desktop/asad/DevOpS-Practice/ci-cd/FYP_CICD/FinalYearProject-v1/Backend/server.js:58:7)
+
+      231 |         res.status(200).json(items);
+      232 |     } catch (error) {
+    > 233 |         console.error("Search error", error);
+          |                 ^
+      234 |         res.status(500).json({ message: error.message });
+      235 |     }
+      236 | };
+
+      at error (controllers/listingitemcontroller.js:233:17)
+      at Layer.handle [as handle_request] (node_modules/express/lib/router/layer.js:95:5)
+      at next (node_modules/express/lib/router/route.js:149:13)
+      at Route.dispatch (node_modules/express/lib/router/route.js:119:3)
+      at Layer.handle [as handle_request] (node_modules/express/lib/router/layer.js:95:5)
+      at node_modules/express/lib/router/index.js:284:15
+      at Function.process_params (node_modules/express/lib/router/index.js:346:12)
+      at next (node_modules/express/lib/router/index.js:280:10)
+      at Function.handle (node_modules/express/lib/router/index.js:175:3)
+      at router (node_modules/express/lib/router/index.js:47:12)
+      at Layer.handle [as handle_request] (node_modules/express/lib/router/layer.js:95:5)
+      at trim_prefix (node_modules/express/lib/router/index.js:328:13)
+      at node_modules/express/lib/router/index.js:286:9
+      at Function.process_params (node_modules/express/lib/router/index.js:346:12)
+      at next (node_modules/express/lib/router/index.js:280:10)
+      at SessionStrategy.strategy.pass (node_modules/passport/lib/middleware/authenticate.js:355:9)
+      at SessionStrategy.authenticate (node_modules/passport/lib/strategies/session.js:126:10)
+      at attempt (node_modules/passport/lib/middleware/authenticate.js:378:16)
+      at authenticate (node_modules/passport/lib/middleware/authenticate.js:379:7)
+      at Layer.handle [as handle_request] (node_modules/express/lib/router/layer.js:95:5)
+      at trim_prefix (node_modules/express/lib/router/index.js:328:13)
+      at node_modules/express/lib/router/index.js:286:9
+      at Function.process_params (node_modules/express/lib/router/index.js:346:12)
+      at next (node_modules/express/lib/router/index.js:280:10)
+      at initialize (node_modules/passport/lib/middleware/initialize.js:98:5)
+      at Layer.handle [as handle_request] (node_modules/express/lib/router/layer.js:95:5)
+      at trim_prefix (node_modules/express/lib/router/index.js:328:13)
+      at node_modules/express/lib/router/index.js:286:9
+      at Function.process_params (node_modules/express/lib/router/index.js:346:12)
+      at next (node_modules/express/lib/router/index.js:280:10)
+      at session (node_modules/express-session/index.js:487:7)
+      at Layer.handle [as handle_request] (node_modules/express/lib/router/layer.js:95:5)
+      at trim_prefix (node_modules/express/lib/router/index.js:328:13)
+      at node_modules/express/lib/router/index.js:286:9
+      at Function.process_params (node_modules/express/lib/router/index.js:346:12)
+      at next (node_modules/express/lib/router/index.js:280:10)
+      at next (server.js:58:7)
+
+FAIL tests/integration/listing.test.js
+  Listing API
+    CRUD Operations
+      ✓ should create a listing (37 ms)
+      ✕ should find listing via search (67 ms)
+      ✕ should not find listing for different location (25 ms)
+      ✓ should update and delete listing (41 ms)
+
+  ● Listing API › CRUD Operations › should find listing via search
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 500
+
+      68 |                 .query({ location: 'New York', adults: 1 });
+      69 |
+    > 70 |             expect(res.statusCode).toBe(200);
+         |                                    ^
+      71 |             expect(res.body.some(i => i.id === listingId)).toBe(true);
+      72 |         });
+      73 |
+
+      at Object.toBe (tests/integration/listing.test.js:70:36)
+
+  ● Listing API › CRUD Operations › should not find listing for different location
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 500
+
+      77 |                 .query({ location: 'London' });
+      78 |
+    > 79 |             expect(res.statusCode).toBe(200);
+         |                                    ^
+      80 |             expect(res.body.length).toBe(0);
+      81 |         });
+      82 |
+
+      at Object.toBe (tests/integration/listing.test.js:79:36)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 2 passed, 4 total
+Snapshots:   0 total
+Time:        2.047 s, estimated 3 s
+Ran all test suites matching tests/integration/listing.test.js.

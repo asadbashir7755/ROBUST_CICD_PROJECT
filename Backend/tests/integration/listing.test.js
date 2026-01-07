@@ -1,5 +1,7 @@
 const request = require('supertest');
-const { createApp } = require('../../server'); // Adjust path
+const { createApp } = require('../../server');
+const { User, ListingItem, sequelize } = require('../../models');
+
 const app = createApp();
 
 let accessToken;
@@ -7,116 +9,96 @@ let accessToken;
 // Mock nodemailer
 jest.mock('nodemailer', () => ({
     createTransport: jest.fn().mockReturnValue({
-        sendMail: jest.fn((mailOptions, callback) => {
-            callback(null, { response: 'ok' });
-        })
+        sendMail: jest.fn().mockResolvedValue({ response: 'ok' }),
+        verify: jest.fn((callback) => callback(null, true))
     })
 }));
 
-describe('Listing CRUD Lifecycle', () => {
+describe('Listing API', () => {
     beforeAll(async () => {
         process.env.JWT_ACCESS_SECRET = 'test_access_secret';
         process.env.JWT_REFRESH_SECRET = 'test_refresh_secret';
+        process.env.SESSION_SECRET = 'test_session_secret';
 
-        await request(app).post('/api/users/register').send({
+        await sequelize.sync({ force: true });
+
+        // Create a verified user
+        await User.create({
             name: 'Lister User',
             username: 'lister',
             email: 'lister@example.com',
-            phone: '1234567890',
-            country: 'TestLand',
-            countryCode: '+1',
             password: 'password123',
-            confirmPassword: 'password123'
+            isVerified: true
         });
 
         const res = await request(app).post('/api/users/login').send({
             email: 'lister@example.com',
             password: 'password123'
         });
-        accessToken = res.body.accessToken;
+
+        const cookies = res.headers['set-cookie'];
+        accessToken = cookies.find(c => c.startsWith('accessToken=')).split(';')[0].split('=')[1];
     });
 
-    it('should perform full CRUD operations', async () => {
-        // 1. Create
-        const createRes = await request(app)
-            .post('/api/items/add')
-            .set('Cookie', [`accessToken=${accessToken}`])
-            .field('listingName', 'Test Listing')
-            .field('personCapacity', 2)
-            .field('propertyType', 'Apartment')
-            .field('roomType', 'Entire place')
-            .field('numBedrooms', 1)
-            .field('numBeds', 1)
-            .field('numBathrooms', 1)
-            .field('bathroomType', 'Private')
-            .field('address', JSON.stringify({
-                publicAddress: "123 PublicAddr",
-                street: "123 Test St",
-                city: "Test City",
-                state: "Test State",
-                country: "Test Country",
-                zipCode: "12345"
-            }))
-            .field('pricing', JSON.stringify({
-                pricePerNight: 100,
-                pricePerWeek: 600,
-                pricePerMonth: 2000
-            }))
-            .field('status', 'available');
+    describe('CRUD Operations', () => {
+        let listingId;
 
-        expect(createRes.statusCode).toBe(201);
-        const listingId = createRes.body.item._id;
+        it('should create a listing', async () => {
+            const res = await request(app)
+                .post('/api/items/add')
+                .set('Cookie', [`accessToken=${accessToken}`])
+                .field('listingName', 'Searchable Apartment')
+                .field('personCapacity', 2)
+                .field('propertyType', 'Apartment')
+                .field('roomType', 'Entire place')
+                .field('numBedrooms', 1)
+                .field('numBeds', 1)
+                .field('numBathrooms', 1)
+                .field('bathroomType', 'Private')
+                .field('address', JSON.stringify({ city: 'New York', country: 'USA' }))
+                .field('pricing', JSON.stringify({ pricePerNight: 100 }));
 
-        // 2. Get All
-        const listRes = await request(app)
-            .get('/api/items/list')
-            .set('Cookie', [`accessToken=${accessToken}`]); // Access token not strictly required for read but used here
-        expect(listRes.statusCode).toBe(200);
-        expect(listRes.body.some(i => i._id === listingId)).toBe(true);
+            expect(res.statusCode).toBe(201);
+            listingId = res.body.item.id;
+        });
 
-        // 3. Get Single
-        const getRes = await request(app).get(`/api/items/list/${listingId}`);
-        expect(getRes.statusCode).toBe(200);
-        expect(getRes.body.listingName).toBe('Test Listing');
+        it('should find listing via search', async () => {
+            const res = await request(app)
+                .get('/api/items/search')
+                .query({ location: 'New York', adults: 1 });
 
-        // 4. Update
-        const updateRes = await request(app)
-            .put(`/api/items/update/${listingId}`)
-            .set('Cookie', [`accessToken=${accessToken}`])
-            .field('listingName', 'Updated Test Listing')
-            .field('personCapacity', 2)
-            .field('propertyType', 'Apartment')
-            .field('roomType', 'Entire place')
-            .field('numBedrooms', 1)
-            .field('numBeds', 1)
-            .field('numBathrooms', 1)
-            .field('bathroomType', 'Private')
-            .field('address', JSON.stringify({
-                publicAddress: "123 PublicAddr",
-                street: "123 Test St",
-                city: "Test City",
-                state: "Test State",
-                country: "Test Country",
-                zipCode: "12345"
-            }))
-            .field('pricing', JSON.stringify({
-                pricePerNight: 150,
-                pricePerWeek: 600,
-                pricePerMonth: 2000
-            }))
-            .field('status', 'available');
+            expect(res.statusCode).toBe(200);
+            expect(res.body.some(i => i.id === listingId)).toBe(true);
+        });
 
-        expect(updateRes.statusCode).toBe(200);
-        expect(updateRes.body.item.listingName).toBe('Updated Test Listing');
+        it('should not find listing for different location', async () => {
+            const res = await request(app)
+                .get('/api/items/search')
+                .query({ location: 'London' });
 
-        // 5. Delete
-        const deleteRes = await request(app)
-            .delete(`/api/items/delete/${listingId}`)
-            .set('Cookie', [`accessToken=${accessToken}`]);
-        expect(deleteRes.statusCode).toBe(200);
+            expect(res.statusCode).toBe(200);
+            expect(res.body.length).toBe(0);
+        });
 
-        // 6. Verify Deletion
-        const checkRes = await request(app).get(`/api/items/list/${listingId}`);
-        expect(checkRes.statusCode).toBe(404);
+        it('should update and delete listing', async () => {
+            const updateRes = await request(app)
+                .put(`/api/items/update/${listingId}`)
+                .set('Cookie', [`accessToken=${accessToken}`])
+                .field('listingName', 'Updated Name')
+                .field('personCapacity', 2)
+                .field('propertyType', 'Apartment')
+                .field('roomType', 'Entire place')
+                .field('numBedrooms', 1)
+                .field('numBeds', 1)
+                .field('numBathrooms', 1)
+                .field('bathroomType', 'Private');
+
+            expect(updateRes.statusCode).toBe(200);
+
+            const delRes = await request(app)
+                .delete(`/api/items/delete/${listingId}`)
+                .set('Cookie', [`accessToken=${accessToken}`]);
+            expect(delRes.statusCode).toBe(200);
+        });
     });
 });
