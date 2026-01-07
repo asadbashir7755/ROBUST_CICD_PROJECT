@@ -6,17 +6,24 @@ export const UserContext = createContext();
 
 export const UserProvider = ({ children }) => {
   const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   const fetchUserProfile = async () => {
+    setLoading(true);
     try {
       const url = `${API_BASE_URL}/users/profile`;
-
       const response = await axios.get(url, { withCredentials: true });
 
-      setUser(response.data.user);
-
+      if (response.data && response.data.user) {
+        setUser(response.data.user);
+      } else {
+        setUser(null);
+      }
     } catch (error) {
-      console.error("Error fetching user profile:", error);
+      console.log("No active session found or profile fetch failed.");
+      setUser(null);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -25,7 +32,7 @@ export const UserProvider = ({ children }) => {
   }, []);
 
   return (
-    <UserContext.Provider value={{ user, setUser, fetchUserProfile }}>
+    <UserContext.Provider value={{ user, setUser, fetchUserProfile, loading }}>
       {children}
     </UserContext.Provider>
   );

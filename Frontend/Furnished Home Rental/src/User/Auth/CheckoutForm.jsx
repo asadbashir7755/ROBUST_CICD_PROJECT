@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import API from "../../utils/axios";
 import {
   CardNumberElement,
   CardExpiryElement,
@@ -61,6 +62,14 @@ const CheckoutForm = () => {
     setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
+  // Debug location state
+  React.useEffect(() => {
+    console.log("Checkout location state:", location.state);
+    if (!clientSecret) {
+      console.error("Client Secret is missing in CheckoutForm!");
+    }
+  }, [location.state, clientSecret]);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setProcessing(true);
@@ -99,29 +108,23 @@ const CheckoutForm = () => {
         if (result.paymentIntent.status === "succeeded") {
           // Step 2: Create reservation in database
           try {
-            const response = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/reservations/checkout/confirm-payment`, {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-              },
-              body: JSON.stringify({
-                paymentIntentId: result.paymentIntent.id,
-                propertyId: property._id,
-                dates: reservationData.dates,
-                guests: reservationData.guests,
-                user: reservationData.user,
-              }),
+            const response = await API.post("/checkout/confirm-payment", {
+              paymentIntentId: result.paymentIntent.id,
+              propertyId: property._id,
+              dates: reservationData.dates,
+              guests: reservationData.guests,
+              user: reservationData.user,
             });
 
-            const data = await response.json();
+            const data = response.data;
 
-            if (response.ok) {
+            if (response.status === 201 || response.status === 200) {
               setSuccess(true);
               setTimeout(() => {
                 navigate("/", {
                   state: {
                     reservationSuccess: true,
-                    reservationId: data.reservation._id
+                    reservationId: data.reservation?._id || data.reservationId
                   }
                 });
               }, 2000);
@@ -129,7 +132,8 @@ const CheckoutForm = () => {
               setError(data.message || "Failed to create reservation. Please contact support.");
             }
           } catch (err) {
-            setError("Failed to create reservation. Please contact support with payment ID: " + result.paymentIntent.id);
+            console.error("Reservation creation error:", err);
+            setError(err.response?.data?.message || "Failed to create reservation. Please contact support with payment ID: " + result.paymentIntent.id);
           }
         }
         setProcessing(false);

@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import React, { useState, useContext, useEffect } from "react";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { ToastContainer, toast, Slide } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
@@ -7,6 +7,7 @@ import "../../Styles/LoginPage.css"; // Reuse the same styles as LoginPage
 import { useVerifyEmail } from "./VerifyEmailContext";
 import { registerUser } from "./userAuthApi";
 import signupImage from "../../assets/login1.jpg"; // Add a signup image if available
+import { UserContext } from "../Context/UserContext";
 
 const styles = {
   loginRight: {
@@ -22,6 +23,7 @@ const styles = {
 
 const Signup = () => {
   const { setFormData } = useVerifyEmail();
+  const { user } = useContext(UserContext);
   const [localFormData, setLocalFormData] = useState({
     username: "",
     name: "",
@@ -34,6 +36,14 @@ const Signup = () => {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
+
+  useEffect(() => {
+    if (user) {
+      const from = location.state?.from || "/";
+      navigate(from, { state: { property: location.state?.property } });
+    }
+  }, [user, navigate, location.state]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -80,8 +90,8 @@ const Signup = () => {
 
   return (
     <div className="login-page">
-      <div className="login-container row mx-0" style={{ height: "100vh", overflow: "hidden" }}> {/* Fixed height for the container */}
-        <div className="login-left col-md-5 d-flex flex-column align-items-center justify-content-center text-center" style={{ height: "100%" }}> {/* Fixed height for the image container */}
+      <div className="login-container row mx-0">
+        <div className="login-left col-md-5 d-flex flex-column align-items-center justify-content-center text-center">
           <h2>Welcome</h2>
           <p>Create an account to explore our services.</p>
           <img src={signupImage} alt="Signup" className="login-image img-fluid" style={{ height: "100%", width: "100%", objectFit: "cover" }} />
@@ -91,14 +101,14 @@ const Signup = () => {
           style={isSmallDevice ? styles.loginRightSmall : styles.loginRight}
         >
           <div className="login-form bg-light p-4 rounded shadow w-100" style={{ maxWidth: "500px", paddingTop: "30px" }}>
-            
+
             <div className="signup-form-container">
-    
+
               <form className="signup-form" onSubmit={handleSubmit}>
-              <div style={{marginBottom:"0px" }} > {/* Reduced margin to decrease space */}
-              <h3 className="text-center" style={{ color: "#495057" }}>Sign Up</h3>
-            </div>
-                <div style={{marginTop:"0px",paddingTop:"0px" }}  className="mb-4"> {/* Enhanced input styling */}
+                <div style={{ marginBottom: "0px" }} > {/* Reduced margin to decrease space */}
+                  <h3 className="text-center" style={{ color: "#495057" }}>Sign Up</h3>
+                </div>
+                <div style={{ marginTop: "0px", paddingTop: "0px" }} className="mb-4"> {/* Enhanced input styling */}
                   <label htmlFor="username" className="form-label" style={{ fontWeight: "500", fontSize: "14px" }}>Username</label>
                   <input
                     type="text"

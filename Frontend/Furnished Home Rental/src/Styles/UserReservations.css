@@ -300,3 +300,41 @@
     padding: 20px;
   }
 }
+
+@media (max-width: 768px) {
+  .reservations-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .reservations-table thead {
+    display: none;
+  }
+
+  .reservations-table tbody tr {
+    display: block;
+    margin-bottom: 20px;
+    padding: 15px;
+  }
+
+  .reservations-table td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid #eee;
+  }
+
+  .reservations-table td:last-child {
+    border-bottom: none;
+    justify-content: center;
+    padding-top: 20px;
+  }
+
+  .reservations-table td::before {
+    content: attr(data-label);
+    font-weight: 600;
+    color: #888;
+    margin-right: 15px;
+  }
+}

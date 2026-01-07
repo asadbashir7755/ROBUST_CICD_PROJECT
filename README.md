@@ -121,35 +121,61 @@ Below are key screenshots from the platform, each illustrating a core feature or
 
 ## Tools & Technologies
 
-* **Frontend:** React.js
+* **Frontend:** React.js (Vite)
 * **Backend:** Node.js, Express.js
-* **Database:** MongoDB
-* **AI/ML:** TensorFlow\.js, NLP tools
-* **Payments:** Stripe, PayPal
-* **Admin Panel Framework:** AdminBro or similar React-based framework
+* **Database:** PostgreSQL (with Sequelize ORM)
+* **AI/ML:** Groq API (Chatbot with FAQ context)
+* **Payments:** Stripe
 
 ---
 
 ## Installation & Setup
 
+### Local Development
+
+1. **Clone repository**
+   ```bash
+   git clone <repo-url>
+   cd FinalYearProject-v1
+   ```
+
+2. **Backend Setup**
+   ```bash
+   cd Backend
+   npm install
+   # Create .env with values: DB_HOST, DB_USER, DB_PASSWORD, GROQ_API_KEY, etc.
+   npm run dev
+   ```
+
+3. **Frontend Setup**
+   ```bash
+   cd "Frontend/Furnished Home Rental"
+   npm install
+   npm run dev
+   ```
+
+---
+
+## Production Deployment
+
+### 1. Docker (Recommended)
+You can deploy the entire stack using Docker Compose:
 ```bash
-# Clone repository
-git clone <repo-url>
-
-# Navigate to project folder
-cd furnished-home-rental
-
-# Install dependencies
-npm install
-
-# Set environment variables in .env file
-MONGO_URI=your_mongodb_connection_string
-STRIPE_SECRET_KEY=your_stripe_secret_key
-PAYPAL_CLIENT_ID=your_paypal_client_id
-
-# Start development server
-npm run dev
+docker-compose up --build -d
 ```
+Ensure you update the environment variables in `docker-compose.yml`.
+
+### 2. CI/CD with GitHub Actions
+The project includes a `.github/workflows/main.yml` file that:
+1. Runs Backend & Frontend tests.
+2. Builds Docker images on every push to `main`.
+3. Pushes images to DockerHub (requires `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` secrets in GitHub).
+
+### 3. Manual Deployment
+- **Backend:** Host on AWS EC2, Heroku, or Render. Use `npm start`.
+- **Database:** Use AWS RDS (PostgreSQL) as configured in the project.
+- **Frontend:** Build with `npm run build` and serve static files from `dist/` using Nginx or Vercel/Netlify.
+
 
 ---
 

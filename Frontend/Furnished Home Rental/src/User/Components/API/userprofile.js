@@ -27,6 +27,9 @@ export const updateUserProfile = async (profileData) => {
 export const logoutUser = async () => {
   try {
     await API.post("/users/logout");
+    // Clear local storage tokens for thorough logout
+    localStorage.removeItem("accessToken");
+    localStorage.removeItem("refreshToken");
   } catch (error) {
     console.error("Error logging out:", error);
     throw error;

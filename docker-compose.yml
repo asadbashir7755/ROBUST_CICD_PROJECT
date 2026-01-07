@@ -1,0 +1,38 @@
+services:
+  backend:
+    build: ./Backend
+    ports:
+      - "5000:5000"
+    environment:
+      - NODE_ENV=production
+      - DB_HOST=db
+      - DB_PORT=5432
+      - DB_USER=postgres
+      - DB_PASSWORD=your_password
+      - DB_NAME=furnishedhomerental
+    depends_on:
+      - db
+
+  frontend:
+    build: "./Frontend/Furnished Home Rental"
+    ports:
+      - "80:80"
+    environment:
+      - VITE_API_BASE_URL=http://your-domain.com/api
+      - VITE_BASE_URL=http://your-domain.com
+    depends_on:
+      - backend
+
+  db:
+    image: postgres:15-alpine
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=your_password
+      - POSTGRES_DB=furnishedhomerental
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+volumes:
+  postgres_data:

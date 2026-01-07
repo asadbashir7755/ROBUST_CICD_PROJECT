@@ -11,6 +11,7 @@ import "../../Styles/property_details.css";
 import dayjs from "dayjs";
 import { UserContext } from '../Context/UserContext';
 import { Modal as AntModal } from "antd";
+import { API_BASE_URL } from "../../config/apiconfig";
 
 const { RangePicker } = DatePicker;
 const { TextArea } = Input;
@@ -94,8 +95,8 @@ const PropertyDetails = () => {
           nights >= 30 && monthlyDiscount > 0
             ? "monthly"
             : nights >= 7 && weeklyDiscount > 0
-            ? "weekly"
-            : null,
+              ? "weekly"
+              : null,
         total: Math.round(total),
         pricePerNight,
         nights,
@@ -126,21 +127,38 @@ const PropertyDetails = () => {
     extraGuests,
   ]);
 
+  const [reserving, setReserving] = useState(false);
+
   const handleReserve = async () => {
     if (!user) {
       message.info("Please login to reserve a property.");
-      navigate("/login");
+      // More professional: save where they came from so they can be redirected back
+      navigate("/login", {
+        state: {
+          from: location.pathname,
+          property: property,
+          message: "Please login to proceed with your booking."
+        }
+      });
       return;
     }
+
     if (nights <= 0) {
       message.error("Please select valid check-in and check-out dates.");
       return;
     }
+
     if (guestCount > personCapacity && !applyExtraCharge) {
       setConfirmOverCapacity(true);
       return;
     }
-    await proceedReservation();
+
+    setReserving(true);
+    try {
+      await proceedReservation();
+    } finally {
+      setReserving(false);
+    }
   };
 
   const proceedReservation = async () => {
@@ -205,13 +223,13 @@ const PropertyDetails = () => {
         userId: user._id,
         userName: user.name
       };
-      
+
       await submitReview(reviewData);
       message.success("Review submitted successfully!");
-      
+
       // Update reviews list with new review
-      setReviews([...reviews, {...reviewData, createdAt: new Date().toISOString()}]);
-      
+      setReviews([...reviews, { ...reviewData, createdAt: new Date().toISOString() }]);
+
       // Reset form
       reviewForm.resetFields();
       setShowReviewForm(false);
@@ -223,8 +241,8 @@ const PropertyDetails = () => {
   };
 
   // Calculate average rating
-  const averageRating = reviews.length > 0 
-    ? (reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length).toFixed(1) 
+  const averageRating = reviews.length > 0
+    ? (reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length).toFixed(1)
     : 0;
 
   const goToPrevious = () => {
@@ -249,7 +267,7 @@ const PropertyDetails = () => {
       if (property?._id) {
         try {
           console.log("Fetching blocked dates for property:", property._id);
-          const res = await fetch(`http://localhost:5000/api/items/list/${property._id}`);
+          const res = await fetch(`${API_BASE_URL}/items/list/${property._id}`);
           const text = await res.text();
           try {
             const data = JSON.parse(text);
@@ -306,7 +324,7 @@ const PropertyDetails = () => {
         setShowReviewForm(true);
         setHasPromptedReview(true);
       }, 30000); // 30 seconds
-      
+
       return () => clearTimeout(timer); // Cleanup timer on unmount
     }
   }, [user, hasPromptedReview, reviews]);
@@ -407,11 +425,11 @@ const PropertyDetails = () => {
                 </span>
               )}
             </h3>
-            
+
             {/* Keep the button to write a review, but modify to use modal */}
             {user && (
-              <Button 
-                type="primary" 
+              <Button
+                type="primary"
                 onClick={() => setShowReviewForm(true)}
                 className="mb-4"
               >
@@ -451,8 +469,8 @@ const PropertyDetails = () => {
                     <Button type="primary" htmlType="submit" loading={submittingReview}>
                       Submit Review
                     </Button>
-                    <Button 
-                      onClick={() => setShowReviewForm(false)} 
+                    <Button
+                      onClick={() => setShowReviewForm(false)}
                       style={{ marginLeft: 8 }}
                     >
                       Cancel
@@ -590,8 +608,12 @@ const PropertyDetails = () => {
                 <span>${priceDetails.total}</span>
               </div>
             </div>
-            <button className="reserve-btn professional-reserve-btn" onClick={handleReserve}>
-              Reserve
+            <button
+              className="reserve-btn professional-reserve-btn"
+              onClick={handleReserve}
+              disabled={reserving}
+            >
+              {reserving ? "Processing..." : "Reserve"}
             </button>
             <div className="secure-checkout">
               <FaCheck className="secure-icon" /> Secure checkout, instant confirmation

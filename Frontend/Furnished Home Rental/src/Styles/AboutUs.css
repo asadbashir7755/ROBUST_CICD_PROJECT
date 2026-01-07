@@ -1,0 +1,169 @@
+/* Global About Us Container */
+.about-us-container {
+    max-width: 1000px;
+    margin: 40px auto;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 0 20px;
+}
+
+.about-us-card {
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: 0 4px 24px #e3e8ee;
+    padding: 40px 32px;
+    width: 100%;
+}
+
+.about-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 24px;
+}
+
+.about-icon {
+    margin-right: 16px;
+    color: #1890ff;
+    font-size: 36px;
+}
+
+.about-title {
+    font-weight: 700;
+    font-size: 32px;
+    margin: 0;
+    color: #222;
+}
+
+.about-intro {
+    font-size: 18px;
+    color: #444;
+    margin-bottom: 24px;
+    line-height: 1.6;
+}
+
+.features-section {
+    margin-bottom: 40px;
+}
+
+.features-title {
+    font-weight: 600;
+    color: #1890ff;
+    margin-bottom: 18px;
+    font-size: 20px;
+}
+
+.features-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 28px;
+    justify-content: center;
+}
+
+.feature-card {
+    border-radius: 14px;
+    box-shadow: 0 2px 8px #e3e8ee;
+    padding: 28px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 270px;
+    /* Fixed width for consistency */
+    min-height: 180px;
+    transition: box-shadow 0.2s, transform 0.2s;
+    border: 1.5px solid #e3e8ee;
+    flex: 1 1 220px;
+}
+
+.feature-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+}
+
+.feature-icon-wrapper {
+    margin-bottom: 14px;
+}
+
+.feature-title {
+    font-weight: 600;
+    font-size: 19px;
+    color: #222;
+    margin-bottom: 8px;
+    text-align: center;
+}
+
+.feature-desc {
+    color: #555;
+    font-size: 15px;
+    text-align: center;
+    line-height: 1.5;
+}
+
+.feature-center-row {
+    display: flex;
+    justify-content: center;
+    margin-top: 28px;
+    width: 100%;
+}
+
+.about-footer {
+    font-size: 17px;
+    color: #444;
+    margin-bottom: 18px;
+    line-height: 1.6;
+}
+
+.about-footer:last-child {
+    margin-bottom: 0;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .about-us-container {
+        padding: 20px;
+        margin: 20px auto;
+    }
+
+    .about-us-card {
+        padding: 24px 20px;
+    }
+
+    .about-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .about-icon {
+        margin-right: 0;
+        font-size: 32px;
+    }
+
+    .about-title {
+        font-size: 26px;
+    }
+
+    .about-intro {
+        font-size: 16px;
+    }
+
+    .features-grid {
+        gap: 20px;
+    }
+
+    .feature-card {
+        width: 100%;
+        /* Full width on mobile */
+        max-width: none;
+        flex: 1 1 100%;
+    }
+
+    .feature-center-row {
+        margin-top: 0;
+        /* Remove extra margin */
+    }
+
+    .about-footer {
+        font-size: 15px;
+    }
+}

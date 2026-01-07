@@ -5,7 +5,8 @@ import { Elements } from "@stripe/react-stripe-js";
 import CheckoutForm from "./CheckoutForm";
 
 // Get Stripe publishable key from env
-const stripePromise = loadStripe(import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY);
+const PUBLISHABLE_KEY = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY;
+const stripePromise = PUBLISHABLE_KEY ? loadStripe(PUBLISHABLE_KEY) : null;
 
 const Checkout = () => {
   const location = useLocation();
@@ -20,6 +21,23 @@ const Checkout = () => {
     background: "#f8f9fa",
     padding: "20px",
   };
+
+  if (!PUBLISHABLE_KEY) {
+    return (
+      <div style={containerStyle}>
+        <div style={{ color: "#dc3545", textAlign: "center", background: "#fff", padding: "30px", borderRadius: "8px", boxShadow: "0 4px 12px rgba(0,0,0,0.1)", maxWidth: "500px" }}>
+          <h2>Configuration Error</h2>
+          <p>Stripe Publishable Key is missing.</p>
+          <p style={{ color: "#6c757d", fontSize: "14px", marginTop: "10px" }}>
+            Please add <b>VITE_STRIPE_PUBLISHABLE_KEY</b> to your <b>.env</b> file in the frontend directory.
+          </p>
+          <code style={{ background: "#f1f1f1", padding: "5px", borderRadius: "4px", display: "block", marginTop: "10px" }}>
+            VITE_STRIPE_PUBLISHABLE_KEY=your_pk_test_...
+          </code>
+        </div>
+      </div>
+    );
+  }
 
   if (!clientSecret) {
     return (

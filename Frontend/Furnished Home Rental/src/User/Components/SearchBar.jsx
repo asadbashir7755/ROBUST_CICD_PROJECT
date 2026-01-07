@@ -188,7 +188,7 @@ const SearchBar = () => {
             onChange={handleDateChange}
             className="date-picker"
             placeholder={["Check-in", "Check-out"]}
-            bordered={false}
+            variant="borderless"
             suffixIcon={null}
           />
         </div>

@@ -18,7 +18,6 @@ const VerifyEmail = () => {
     const email = location.state?.email;
     if (email && !emailSent) {
       setFormData({ email });
-      sendVerificationEmail(email); // Send verification email when component mounts
       setEmailSent(true);
     }
     console.log("VerifyEmail component mounted with formData:", formData);

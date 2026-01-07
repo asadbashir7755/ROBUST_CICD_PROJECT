@@ -1,35 +1,26 @@
 import { Navigate, Outlet } from "react-router-dom";
-import { useEffect, useState } from "react";
-import axios from "axios";
+import { useContext } from "react";
+import { UserContext } from "../Context/UserContext";
+import { Spin } from "antd";
 
 const ProtectedRoute = () => {
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const { user, loading } = useContext(UserContext);
 
-  useEffect(() => {
-    const fetchUser = async () => {
-      try {
-        const res = await axios.get("${API_BASE_URL}/users/me", { withCredentials: true });
-        setUser(res.data);
-      } catch (error) {
-        console.error("Auth error:", error.response?.data?.message || "Unauthorized");
-        setUser(null);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchUser();
-  }, []);
-
-  if (loading) return <p>Loading...</p>;
+  if (loading) {
+    return (
+      <div style={{ minHeight: "80vh", display: "flex", justifyContent: "center", alignItems: "center" }}>
+        <Spin size="large" />
+      </div>
+    );
+  }
 
   if (!user) {
     return <Navigate to="/login" replace />;
   }
 
-  if (user.role === "admin") {
-    return <Navigate to="/dashboard" replace />;
+  // Only allow admins to access these routes
+  if (user.role !== "admin") {
+    return <Navigate to="/" replace />;
   }
 
   return <Outlet />;

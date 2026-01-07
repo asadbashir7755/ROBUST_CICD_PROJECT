@@ -8,6 +8,7 @@ import { UserOutlined } from "@ant-design/icons";
 import { createCheckoutSession } from "./API/checkout";
 import "../../Styles/property_details.css";
 import dayjs from "dayjs";
+import { API_BASE_URL } from "../../config/apiconfig";
 
 const { RangePicker } = DatePicker;
 
@@ -149,7 +150,7 @@ const PropertyDetails = () => {
       if (property?._id) {
         try {
           console.log("Fetching blocked dates for property:", property._id);
-          const res = await fetch(`http://localhost:5000/api/items/list/${property._id}`);
+          const res = await fetch(`${API_BASE_URL}/items/list/${property._id}`);
           const text = await res.text();
           try {
             const data = JSON.parse(text);

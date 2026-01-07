@@ -1,10 +1,67 @@
-footer a {
-  color: #007bff;
-  text-decoration: none;
-  transition: color 0.3s;
+.custom-footer {
+  background-color: #001529;
+  color: #fff;
+  padding: 40px 50px;
 }
 
-footer a:hover {
-  color: pink; /* Change color to pink on hover */
-  text-decoration: underline;
+.footer-col {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.footer-col h5 {
+  color: #fff;
+  margin-bottom: 15px;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.footer-col p {
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.95rem;
+}
+
+.social-icons {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+}
+
+.footer-link {
+  color: #fff;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.footer-link:hover {
+  color: #ff69b4;
+  /* Pink hover */
+  transform: translateY(-3px);
+}
+
+.footer-bottom {
+  margin-top: 30px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding-top: 20px;
+}
+
+.text-center {
+  text-align: center;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .custom-footer {
+    padding: 30px 20px;
+  }
+
+  .footer-col {
+    margin-bottom: 30px;
+  }
+
+  .footer-col:last-child {
+    margin-bottom: 0;
+  }
 }

@@ -43,24 +43,36 @@
 .form-group input {
   width: 100%;
   padding: 12px 14px;
-  border: 1px solid #ddd;
+  border: 1px solid #ced4da;
+  /* Slightly darker border */
   border-radius: 6px;
-  background: #fafafa;
+  background: #ffffff;
+  /* Explicitly white background */
   font-size: 16px;
-  transition: border 0.2s;
+  color: #212529;
+  transition: all 0.2s ease;
+  cursor: text;
 }
 
 .form-group input:focus {
-  border: 1.5px solid #635bff;
+  border-color: #635bff;
+  box-shadow: 0 0 0 3px rgba(99, 91, 255, 0.1);
   outline: none;
   background: #fff;
 }
 
 .input-stripe {
-  border: 1px solid #ddd;
+  border: 1px solid #ced4da;
   border-radius: 6px;
   padding: 12px 14px;
-  background: #fafafa;
+  background: #ffffff;
+  /* Explicitly white background */
+  transition: all 0.2s ease;
+}
+
+.input-stripe:focus-within {
+  border-color: #635bff;
+  box-shadow: 0 0 0 3px rgba(99, 91, 255, 0.1);
 }
 
 .form-row {
@@ -250,11 +262,13 @@
     flex-direction: column;
     gap: 2rem;
   }
+
   .checkout-column,
   .professional-summary-card {
     min-width: 0;
     padding: 1.5rem 1rem 1rem 1rem;
   }
+
   .professional-summary-card {
     position: static;
     top: unset;

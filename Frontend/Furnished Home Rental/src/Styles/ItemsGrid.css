@@ -288,8 +288,23 @@
     width: 60px;
   }
 
+  .section-title h2 {
+    font-size: 1.5rem;
+    /* Reduced from 2rem */
+  }
+
+  .property-count {
+    font-size: 0.8rem;
+  }
+
   .featured-button {
     width: 100%;
     justify-content: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .section-title h2 {
+    font-size: 1.25rem;
   }
 }

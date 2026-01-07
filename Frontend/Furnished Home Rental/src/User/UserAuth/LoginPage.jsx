@@ -1,11 +1,12 @@
 import React, { useState, useContext } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { ToastContainer, toast, Slide } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { FaEye, FaEyeSlash, FaTimes, FaGoogle } from "react-icons/fa";
 import "../../Styles/LoginPage.css";
 import { UserContext } from "../Context/UserContext";
 import { loginUser, sendForgotPasswordEmail } from "./userAuthApi"; // Import API functions
+import { BASE_URL } from "../../config/apiconfig";
 import loginimage from "../../assets/login1.jpg";
 
 const Login = () => {
@@ -18,7 +19,31 @@ const Login = () => {
   const [showForgotPasswordForm, setShowForgotPasswordForm] = useState(false);
   const [buttonDisabled, setButtonDisabled] = useState(false);
   const navigate = useNavigate();
-  const { fetchUserProfile } = useContext(UserContext);
+  const location = useLocation();
+  const { fetchUserProfile, user } = useContext(UserContext);
+
+  // Use effect to redirect if user is already logged in
+  React.useEffect(() => {
+    if (user) {
+      if (user.role === "admin") {
+        navigate("/dashboard");
+      } else {
+        const from = location.state?.from || "/";
+        navigate(from, { state: { property: location.state?.property } });
+      }
+    }
+  }, [user, navigate, location.state]);
+
+  // Show toast if redirected for login
+  React.useEffect(() => {
+    if (location.state?.message) {
+      toast.info(location.state.message, {
+        position: "top-right",
+        autoClose: 5000,
+        transition: Slide,
+      });
+    }
+  }, [location.state]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -97,8 +122,9 @@ const Login = () => {
         // Redirect based on role
         if (user.role === "admin") {
           navigate("/dashboard");
-        } else if (user.role === "user") {
-          navigate("/");
+        } else {
+          const from = location.state?.from || "/";
+          navigate(from, { state: { property: location.state?.property } });
         }
       }
     } catch (err) {
@@ -113,7 +139,7 @@ const Login = () => {
   };
 
   const handleGoogleLogin = () => {
-    window.open("http://localhost:5000/auth/google", "_self");
+    window.open(`${BASE_URL}/auth/google`, "_self");
   };
 
   return (

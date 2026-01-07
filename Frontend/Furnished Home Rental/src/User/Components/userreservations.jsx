@@ -185,30 +185,30 @@ const UserReservations = () => {
                       const isBooked = res.status === 'booked';
                       return (
                         <tr key={res._id?.$oid || res._id}>
-                          <td>
+                          <td data-label="ID">
                             <Tooltip title={res._id?.$oid || res._id}>
                               <span className="monospace-text">{(res._id?.$oid || res._id)?.slice(-6).toUpperCase()}</span>
                             </Tooltip>
                           </td>
-                          <td>
+                          <td data-label="Property">
                             <Tooltip title={propertyId}>
                               <span className="monospace-text">{propertyId?.slice(-6).toUpperCase()}</span>
                             </Tooltip>
                           </td>
-                          <td>
+                          <td data-label="Dates">
                             <div style={{ display: 'flex', flexDirection: 'column', fontSize: '0.85rem' }}>
                               <span><strong>In:</strong> {getMongoDate(res.dates?.startDate)}</span>
                               <span><strong>Out:</strong> {getMongoDate(res.dates?.endDate)}</span>
                             </div>
                           </td>
-                          <td>{res.guests?.$numberInt || res.guests || 'N/A'}</td>
-                          <td>{statusBadge(res.status)}</td>
-                          <td>
+                          <td data-label="Guests">{res.guests?.$numberInt || res.guests || 'N/A'}</td>
+                          <td data-label="Status">{statusBadge(res.status)}</td>
+                          <td data-label="Payment">
                             <Tooltip title={res.paymentIntentId || 'N/A'}>
                               <span className="monospace-text">{(res.paymentIntentId || 'N/A')?.slice(-4)}</span>
                             </Tooltip>
                           </td>
-                          <td>{getMongoDate(res.createdAt)}</td>
+                          <td data-label="Booked On">{getMongoDate(res.createdAt)}</td>
                           <td className="text-center">
                             <div className="action-buttons">
                               {propertyId && (

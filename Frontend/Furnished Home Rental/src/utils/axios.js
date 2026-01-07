@@ -1,7 +1,8 @@
 import axios from 'axios';
+import { API_BASE_URL } from '../../config/apiconfig';
 
 const API = axios.create({
-    baseURL: 'http://localhost:5000/api',
+    baseURL: API_BASE_URL,
     withCredentials: true,
 });
 
@@ -21,7 +22,7 @@ API.interceptors.response.use(
             if (!isRefreshing) {
                 isRefreshing = true;
                 refreshPromise = axios
-                    .get("http://localhost:5000/api/users/refresh", { withCredentials: true })
+                    .get(`${API_BASE_URL}/users/refresh`, { withCredentials: true })
                     .then((refreshResponse) => {
 
                         isRefreshing = false;
@@ -40,8 +41,11 @@ API.interceptors.response.use(
                         localStorage.removeItem("accessToken");
                         localStorage.removeItem("refreshToken");
 
-                        // Redirect only if the user is not already on the login page
-                        if (window.location.pathname !== "/login") {
+                        // ONLY redirect if the user is on a protected path
+                        const protectedPaths = ["/profile", "/dashboard", "/checkout", "/userreservations", "/ManageItems", "/showitems", "/update", "/manageusers", "/ManageReservations", "/ManageContacts"];
+                        const isProtectedPath = protectedPaths.some(path => window.location.pathname.startsWith(path));
+
+                        if (isProtectedPath && window.location.pathname !== "/login") {
                             window.location.href = "/login";
                         }
 

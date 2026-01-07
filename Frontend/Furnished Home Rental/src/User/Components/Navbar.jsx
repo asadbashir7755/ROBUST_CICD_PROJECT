@@ -10,7 +10,7 @@ import { fetchUserReservations } from './API/userreservations';
 const Navbar = () => {
   const [sidebar, setSidebar] = useState(false);
   const [hasReservations, setHasReservations] = useState(false);
-  const { user } = useContext(UserContext) || {};
+  const { user, loading } = useContext(UserContext) || {};
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -73,21 +73,23 @@ const Navbar = () => {
             <li className="nav-item">
               <NavLink className="nav-link" to="/contactus" activeclassname="active">Contact Us</NavLink>
             </li>
-            {user ? (
-              <>
-                <li className="nav-item">
-                  <button className="btn btn-primary" onClick={handleManageProfileClick}>Manage Profile</button>
-                </li>
-                {hasReservations && (
+            {!loading && (
+              user ? (
+                <>
                   <li className="nav-item">
-                    <button className="btn btn-secondary" onClick={handleManageReservationsClick}>Manage Reservations</button>
+                    <button className="btn btn-primary" onClick={handleManageProfileClick}>Manage Profile</button>
                   </li>
-                )}
-              </>
-            ) : (
-              <li className="nav-item">
-                <button className="btn btn-primary" onClick={handleLoginClick}>Login</button>
-              </li>
+                  {hasReservations && (
+                    <li className="nav-item">
+                      <button className="btn btn-secondary" onClick={handleManageReservationsClick}>Manage Reservations</button>
+                    </li>
+                  )}
+                </>
+              ) : (
+                <li className="nav-item">
+                  <button className="btn btn-primary" onClick={handleLoginClick}>Login</button>
+                </li>
+              )
             )}
           </ul>
         </div>

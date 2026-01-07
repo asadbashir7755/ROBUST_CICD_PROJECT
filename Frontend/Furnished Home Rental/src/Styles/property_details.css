@@ -16,7 +16,12 @@ body {
 }
 
 /* Typography */
-h1, h2, h3, h4, h5, h6 {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
   font-family: 'Poppins', sans-serif;
   font-weight: 600;
   color: #222;
@@ -39,7 +44,7 @@ h1, h2, h3, h4, h5, h6 {
   height: 500px;
   object-fit: cover;
   border-radius: 16px;
-  box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
 }
 
 .property-gallery .carousel-nav {
@@ -55,7 +60,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .property-gallery .carousel-nav button {
-  background: rgba(0,0,0,0.4);
+  background: rgba(0, 0, 0, 0.4);
   color: #fff;
   border: none;
   border-radius: 50%;
@@ -69,7 +74,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .property-gallery .carousel-nav button:hover {
-  background: rgba(0,0,0,0.6);
+  background: rgba(0, 0, 0, 0.6);
 }
 
 .property-gallery .thumbnail-list {
@@ -180,7 +185,7 @@ h1, h2, h3, h4, h5, h6 {
   border-radius: 8px;
   border: 1px solid #ddd;
   background: #fff;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.03);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03);
 }
 
 .amenities-grid .amenity-item .icon {
@@ -210,7 +215,7 @@ h1, h2, h3, h4, h5, h6 {
   border-radius: 8px;
   border: 1px solid #ddd;
   background: #fff;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.03);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03);
 }
 
 .sleeping-arrangements .room-item h4 {
@@ -237,7 +242,7 @@ h1, h2, h3, h4, h5, h6 {
   border-radius: 8px;
   border: 1px solid #ddd;
   background: #fff;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.03);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03);
 }
 
 .trust-elements h3 {
@@ -278,7 +283,7 @@ h1, h2, h3, h4, h5, h6 {
   border-radius: 8px;
   border: 1px solid #ddd;
   background: #fff;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.03);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03);
   text-align: center;
 }
 
@@ -288,7 +293,7 @@ h1, h2, h3, h4, h5, h6 {
   top: 20px;
   padding: 32px;
   border-radius: 16px;
-  box-shadow: 0 4px 24px rgba(0,0,0,0.1);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.1);
   background: #fff;
 }
 
@@ -376,25 +381,7 @@ h1, h2, h3, h4, h5, h6 {
     z-index: 100;
     border-radius: 0;
     padding: 20px;
-    box-shadow: 0 -4px 16px rgba(0,0,0,0.1);
-  }
-
-  .booking-section h4 {
-    font-size: 1.4rem;
-  }
-
-  .booking-section .reserve-btn {
-    font-size: 1.1rem;
-    padding: 12px 20px;
-    border-radius: 10px;
-  }
-}
-    left: 0;
-    right: 0;
-    z-index: 100;
-    border-radius: 0;
-    padding: 20px;
-    box-shadow: 0 -4px 16px rgba(0,0,0,0.1);
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.1);
   }
 
   .booking-section h4 {
