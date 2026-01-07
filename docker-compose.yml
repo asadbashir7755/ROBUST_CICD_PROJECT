@@ -18,8 +18,8 @@ services:
     ports:
       - "80:80"
     environment:
-      - VITE_API_BASE_URL=http://your-domain.com/api
-      - VITE_BASE_URL=http://your-domain.com
+      - VITE_API_BASE_URL=/api
+      - VITE_BASE_URL=/
     depends_on:
       - backend
 

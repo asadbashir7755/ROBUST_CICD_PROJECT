@@ -1,7 +1,13 @@
 const { Sequelize } = require('sequelize');
 require('dotenv').config();
 
-const sequelize = new Sequelize(
+const isTest = process.env.NODE_ENV === 'test';
+
+const sequelize = isTest ? new Sequelize({
+    dialect: 'sqlite',
+    storage: ':memory:',
+    logging: false
+}) : new Sequelize(
     process.env.DB_NAME,
     process.env.DB_USER,
     process.env.DB_PASSWORD,
